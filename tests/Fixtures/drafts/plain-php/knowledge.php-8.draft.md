@@ -29,7 +29,9 @@ Every `.php` file under the web directory (`public/`, `web/`, `www/`, `htdocs/`)
 it a single route with an internal dispatch.
 
 ### commands
-`scripts` and `bin` of `composer.json`, and PHP files in `bin/`, possibly without extension.
+`scripts` and `bin` of `composer.json`, and PHP files in `bin/`, possibly without extension. A console
+application built on `symfony/console` has one class per command, named by `#[AsCommand]`, and a single
+binary that registers them.
 
 ### async
 Cron entries calling a script; queues are libraries, not the language.
@@ -65,3 +67,4 @@ https://www.php.net/manual/en/function.include.php
 https://www.php.net/manual/en/function.header.php
 https://www.php.net/manual/en/features.commandline.php
 https://getcomposer.org/doc/04-schema.md#bin
+https://symfony.com/doc/current/components/console.html
