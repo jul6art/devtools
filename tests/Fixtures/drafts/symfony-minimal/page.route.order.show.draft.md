@@ -24,6 +24,10 @@ sequenceDiagram
   C-->>U: order/show.html.twig
 ```
 
+## Décisions
+
+—
+
 ## Données
 
 Lit une `Order` dans `src/Repository/OrderRepository.php`.

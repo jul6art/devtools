@@ -23,6 +23,10 @@ sequenceDiagram
   C-->>O: code de sortie 0
 ```
 
+## Décisions
+
+—
+
 ## Données
 
 Écrit un `Product` dans `src/Repository/ProductRepository.php`, en mémoire.

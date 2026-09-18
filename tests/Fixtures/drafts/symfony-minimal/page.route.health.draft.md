@@ -22,6 +22,10 @@ sequenceDiagram
   C-->>S: 200 {"status": "ok"}
 ```
 
+## Décisions
+
+—
+
 ## Données
 
 Aucune donnée lue ni écrite.

@@ -18,6 +18,10 @@ flowchart TD
   A[doctrine:migrations:migrate] --> B[Version20260901000000::up]
 ```
 
+## Décisions
+
+—
+
 ## Données
 
 Aucune modification de schéma.

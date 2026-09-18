@@ -27,6 +27,10 @@ sequenceDiagram
   C-->>U: rendu de components/CartSummary.html.twig
 ```
 
+## Décisions
+
+—
+
 ## Données
 
 Lit les commandes dans `src/Repository/OrderRepository.php` ; la propriété `count` est une LiveProp modifiable

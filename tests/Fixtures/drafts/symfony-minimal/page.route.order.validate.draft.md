@@ -28,6 +28,10 @@ sequenceDiagram
   C-->>U: redirect app_order_show
 ```
 
+## Décisions
+
+—
+
 ## Données
 
 Lit l'`Order` et modifie sa propriété `status` (marking store `method`) ; la machine est déclarée dans

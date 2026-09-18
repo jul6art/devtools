@@ -27,6 +27,10 @@ sequenceDiagram
   T-->>U: liste, liens app_order_new et app_order_show
 ```
 
+## Décisions
+
+—
+
 ## Données
 
 Lit toutes les `Order` du dépôt en mémoire `src/Repository/OrderRepository.php`. N'écrit rien.
