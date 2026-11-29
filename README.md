@@ -1550,7 +1550,8 @@ once and read by every project after that. DevTools looks for it in this order:
 
 1. `.devtools/knowledge/<key>.md` of the project — always wins, versioned, never overwritten;
 2. the **shared library**, which every project on this machine feeds;
-3. the knowledge DevTools ships (Symfony 7 and 8 today);
+3. the knowledge DevTools ships: Symfony 7 and 8, Laravel 12 and 13, Angular 22 and Express 5, and the
+   languages Rust, Python and Swift without a framework;
 4. failing all three, the run writes a knowledge brief, Claude consults the framework's official
    documentation and writes the file, and the page briefs of that stack follow on the next run.
 
