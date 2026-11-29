@@ -121,6 +121,28 @@ final class GitHooksTest extends TestCase
         self::assertSame(0, $process->getExitCode(), 'No DevTools, no obstacle.');
     }
 
+    /**
+     * A project without Composer (Rust, Swift, Python) has no `vendor/bin/devtools`: its hooks call the
+     * DevTools installed globally, on the PATH, instead of letting every commit through unchecked.
+     */
+    public function testWithoutDevToolsInTheProjectTheHookCallsTheOneOnThePath(): void
+    {
+        $project = $this->repository();
+        new GitHooks()->install(new ProjectRoot($project));
+        mkdir($project.'/.devtools');
+        $bin = $this->temporaryDirectory().'/bin';
+        mkdir($bin);
+        file_put_contents($bin.'/devtools', "#!/bin/sh\necho \"\$@\" > \"\$(dirname \"\$0\")/called\"\n");
+        chmod($bin.'/devtools', 0o755);
+
+        $process = new Process(['sh', '.git/hooks/pre-commit'], $project, ['PATH' => $bin.':/usr/bin:/bin']);
+        $process->run();
+
+        self::assertSame(0, $process->getExitCode());
+        self::assertFileExists($bin.'/called', 'The DevTools of the PATH ran.');
+        self::assertSame("workflows:check\n", file_get_contents($bin.'/called'));
+    }
+
     public function testAProjectWithoutDevToolsDirectoryIsLeftAlone(): void
     {
         $project = $this->repository();

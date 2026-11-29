@@ -470,6 +470,9 @@ Hooks go to `core.hooksPath` when the project configured one, `.git/hooks/` othe
 hook is never overwritten**: the block is appended between `# >>> devtools >>>` and `# <<< devtools <<<`,
 and `git:uninstall-hooks` removes exactly that block — a hook that held nothing else goes away with it.
 
+They run the project's DevTools, `vendor/bin/devtools`, and without it the one installed globally — on the
+`PATH` — which a project without Composer (Rust, Swift, Python) relies on; `DEVTOOLS` names another.
+
 ⚠️ **They never block a commit for a technical reason.** DevTools missing, `.devtools/` missing: the hook
 exits 0. A gate that stops the work because of itself is a gate that gets uninstalled.
 
