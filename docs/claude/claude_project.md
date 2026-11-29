@@ -283,6 +283,9 @@ périmètre de `.php-cs-fixer.dist.php`, exclusions comprises — `fix tests` a 
   prochain passage mensuel.
 - **v3.11.1 étiquetée le 2026-11-29** : les hooks git retombent sur `devtools` du `PATH` sans `vendor/`, et le terme
   d'un écran du glossaire est son composant, pas une phrase.
+- **v3.11.2 étiquetée le 2026-11-29** : `post-checkout` ne suit qu'une branche qui bouge (rien sur un clone ou un
+  worktree neuf, qui salissait le worktree temporaire du script de publication, ni sur un fichier extrait), et le nom
+  qu'un dossier a donné au projet reste celui du fichier de pile dans un autre dossier.
 - ⚠️ **`TODO.md` est indexé vide en permanence** : jamais de `git commit` sans avoir vérifié
   `git diff --cached --name-only` — il embarquerait ce fichier (arrivé deux fois le 2026-10-21, dont une
   poussée, réparée par `cc410df`). Le retirer le temps du commit : `git rm --cached -f TODO.md`, puis
