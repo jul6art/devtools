@@ -870,3 +870,11 @@
   corrigé au commit des fiches (comme l'ADR-0050 parlait d'« une application de l'écosystème »). Le message du premier
   commit, déjà publié, le nomme encore.
 - `composer qa` dépasse les 300 s de Composer quand la machine est chargée : `COMPOSER_PROCESS_TIMEOUT=0 composer qa`.
+- **Les hooks git ne cherchaient que `vendor/bin/devtools`** : dans un projet sans Composer (un moteur Rust, une app
+  Swift), ils sortaient en 0 sans rien contrôler, alors que `claude:install` savait déjà retomber sur `devtools` du
+  `PATH`. **Règle :** tout ce que DevTools installe dans un projet trouve le binaire du projet, puis celui du `PATH`
+  (`testWithoutDevToolsInTheProjectTheHookCallsTheOneOnThePath`, rouge sans le repli).
+- **Le terme d'un écran venait de son titre** : celui d'un adaptateur natif nomme le composant (`CartSummaryComponent`),
+  celui de la voie Claude est une phrase, que le glossaire proposait telle quelle comme terme. **Règle :** le titre ne
+  sert que s'il a la forme d'un identifiant ; sinon, le nom du point d'entrée
+  (`testAScreenIsNamedByItsComponentNotByASentence`, rouge sans le correctif).

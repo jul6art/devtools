@@ -42,7 +42,10 @@ final class GlossaryCollector
             }
 
             if ('ui' === $workflow->type->name) {
-                self::add($terms, (string) preg_replace('/Component$/', '', $workflow->title), $id, $workflow->main->declaredIn->path);
+                // The component a native adapter titles the workflow with; the entry point's name when the title is
+                // a sentence, as the Claude path writes one.
+                $component = 1 === preg_match('/^[A-Za-z][A-Za-z0-9]*$/', $workflow->title) ? $workflow->title : $workflow->main->name;
+                self::add($terms, (string) preg_replace('/Component$/', '', $component), $id, $workflow->main->declaredIn->path);
             }
 
             foreach (\array_slice(explode('.', $id), 1) as $segment) {
