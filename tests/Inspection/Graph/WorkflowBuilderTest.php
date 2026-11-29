@@ -17,6 +17,8 @@ use Jul6Art\DevTools\Inspection\Model\EntryPoint;
 use Jul6Art\DevTools\Inspection\Model\FileRef;
 use Jul6Art\DevTools\Inspection\Model\InvalidModel;
 use Jul6Art\DevTools\Inspection\Model\Workflow;
+use Jul6Art\DevTools\Project\ProjectRoot;
+use Jul6Art\DevTools\Stack\StackDetector;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -73,6 +75,17 @@ final class WorkflowBuilderTest extends TestCase
     {
         self::assertSame(['tests/Service/OrderPricingTest.php'], array_map(static fn (FileRef $file): string => $file->path, $this->workflow($this->build(), 'route.order.new')->tests), 'The helper next to it, tests/Support/OrderFactory.php, is not a test.');
         self::assertSame([], $this->workflow($this->build(), 'route.health')->tests);
+    }
+
+    /**
+     * ADR-0056: a Swift application's sources are code — one no workflow references is uncovered, a test is not.
+     */
+    public function testASwiftSourceNoWorkflowReferencesIsUncovered(): void
+    {
+        $root = new ProjectRoot(__DIR__.'/../../Fixtures/projects/swift-script-app');
+        $stack = new StackDetector()->detect($root, new Config())->stacks[0];
+
+        self::assertSame(['Sources/NotesApp.swift'], array_map(static fn (FileRef $file): string => $file->path, CoverageCalculator::uncovered($root, $stack, [])));
     }
 
     public function testFilesNoWorkflowReferencesAreUncovered(): void
