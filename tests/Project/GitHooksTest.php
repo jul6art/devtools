@@ -11,6 +11,7 @@ use Jul6Art\DevTools\Project\ProjectRoot;
 use Jul6Art\DevTools\Tests\Support\GitRepository;
 use Jul6Art\DevTools\Tests\Support\UsesTemporaryDirectory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Process\Process;
@@ -141,6 +142,45 @@ final class GitHooksTest extends TestCase
         self::assertSame(0, $process->getExitCode());
         self::assertFileExists($bin.'/called', 'The DevTools of the PATH ran.');
         self::assertSame("workflows:check\n", file_get_contents($bin.'/called'));
+    }
+
+    /**
+     * The facts follow a branch that moves. A fresh clone or worktree (the previous HEAD is the null
+     * commit) holds the facts its commit was given: inspecting there would only write what another
+     * DevTools version thinks, and leave the new checkout modified under whoever made it. A file checked
+     * out, or a branch created where HEAD is, moves nothing either.
+     */
+    #[DataProvider('checkouts')]
+    public function testThePostCheckoutHookRunsOnlyWhenTheBranchMoves(string $previous, string $next, string $flag, bool $runs): void
+    {
+        $project = $this->repository();
+        new GitHooks()->install(new ProjectRoot($project));
+        mkdir($project.'/.devtools');
+        $bin = $this->temporaryDirectory().'/bin';
+        mkdir($bin);
+        file_put_contents($bin.'/devtools', "#!/bin/sh\necho \"\$@\" > \"\$(dirname \"\$0\")/called\"\n");
+        chmod($bin.'/devtools', 0o755);
+
+        $process = new Process(['sh', '.git/hooks/post-checkout', $previous, $next, $flag], $project, ['PATH' => $bin.':/usr/bin:/bin']);
+        $process->run();
+
+        self::assertSame(0, $process->getExitCode());
+        self::assertSame($runs, is_file($bin.'/called'));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string, bool}>
+     */
+    public static function checkouts(): iterable
+    {
+        $before = str_repeat('a', 40);
+        $after = str_repeat('b', 40);
+
+        yield 'a branch switched' => [$before, $after, '1', true];
+        yield 'a fresh clone or worktree' => [str_repeat('0', 40), $after, '1', false];
+        yield 'a fresh checkout of a SHA-256 repository' => [str_repeat('0', 64), str_repeat('b', 64), '1', false];
+        yield 'a file checked out' => [$before, $after, '0', false];
+        yield 'a branch created where HEAD is' => [$before, $before, '1', false];
     }
 
     public function testAProjectWithoutDevToolsDirectoryIsLeftAlone(): void

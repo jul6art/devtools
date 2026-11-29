@@ -464,7 +464,7 @@ not be inspected.
 | Hook | What it does |
 | --- | --- |
 | `pre-commit` | `workflows:check` — **warns without blocking**, unless `--strict` |
-| `post-merge`, `post-checkout` | `workflows:inspect --no-ai`: the facts follow the branch |
+| `post-merge`, `post-checkout` | `workflows:inspect --no-ai`: the facts follow the branch — not on a fresh clone or worktree, which keeps the documentation its commit was given, nor on a file checkout |
 
 Hooks go to `core.hooksPath` when the project configured one, `.git/hooks/` otherwise. ⚠️ **An existing
 hook is never overwritten**: the block is appended between `# >>> devtools >>>` and `# <<< devtools <<<`,
