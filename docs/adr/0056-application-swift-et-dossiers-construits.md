@@ -1,7 +1,7 @@
 # ADR-0056 — Une application Swift est une stack, et chaque langage écarte ce qu'il construit
 
-- **Statut** : Accepted — 2026-11-29 (décidé par jul6art, pendant la passe DevTools sur Cellmix : « il est
-  important que cette passe devtools bénéficie aussi à devtools »)
+- **Statut** : Accepted — 2026-11-29 (décidé par jul6art, pendant la passe DevTools sur une application de l'écosystème : « il est
+  important que cette passe devtools bénéficie aussi à devtools ») · Livré le 2026-11-29
 - **Décideurs** : jul6art
 - **Specs** : § 4.3 (détection de stack), § 7.1 (monorepo)
 - **Dépend de** : ADR-0005 (détection de stack), ADR-0013 (voie Claude pour les stacks sans adaptateur),
@@ -9,10 +9,11 @@
 
 ## Contexte
 
-Le 2026-11-29, le porteur demande que Cellmix soit documenté par DevTools, et que cette passe enrichisse
-DevTools (« connaissances, etc. »). Cellmix est un monorepo sans manifeste à la racine : un moteur en Rust
-(`engine/`, un espace de travail Cargo), un laboratoire en Python (`lab/`, uv) et une application macOS en
-Swift (`app/`, compilée par un script `swiftc`, sans Xcode ni SwiftPM). Sur un clone, le 2026-11-29 :
+Le 2026-11-29, le porteur demande qu'une application de l'écosystème soit documentée par DevTools, et que
+cette passe enrichisse DevTools (« connaissances, etc. »). C'est un monorepo sans manifeste à la racine : un
+moteur en Rust (`engine/`, un espace de travail Cargo), un laboratoire en Python (`lab/`, uv) et une
+application macOS en Swift (`app/`, compilée par un script `swiftc`, sans Xcode ni SwiftPM). Sur un clone,
+le 2026-11-29 :
 
 ```
  Root     Language   Framework   Adapter   Knowledge   Sources
@@ -26,7 +27,7 @@ Deux manques :
   une application assemblée par un script. Ses écrans ne seraient jamais documentés.
 - **Les dossiers que le langage construit ne sont pas écartés.** Les exclusions par défaut sont celles de
   PHP et de Node (`build`, `dist`, `node_modules`, `var`, `vendor`). Une stack Rust garde `target/` (des Go
-  de compilation chez Cellmix), une stack Python `.venv/`, `__pycache__/` et les caches de ses outils, une
+  de compilation dans cette application), une stack Python `.venv/`, `__pycache__/` et les caches de ses outils, une
   stack Swift `.build/` et `DerivedData/`. La voie Claude (ADR-0013) les lirait, ou un humain devrait les
   ajouter à `<paths>` dans chaque projet.
 
@@ -89,11 +90,12 @@ et scripts, applications et écrans) ; un framework (Axum, Django, SwiftUI seul�
 - [x] Un dossier qui n'a qu'un `Info.plist`, ou qu'un `Sources/`, n'est pas une stack (tests).
 - [x] Une stack Rust écarte `target`, une stack Python ses dossiers du § 2, une stack Swift les siens ; une
       stack PHP ou Node ne change pas (tests, et les `stack.xml` attendus des fixtures existantes inchangés).
-- [x] Sur un clone de Cellmix : `app` apparaît (`swift`, `none`), `engine` écarte `target`, `lab` écarte
+- [x] Sur un clone de cette application : `app` apparaît (`swift`, `none`), `engine` écarte `target`, `lab` écarte
       `.venv` et `__pycache__`.
-- [ ] Les fiches `rust`, `python` et `swift` sont dans `resources/knowledge/`, validées par
-      `workflows:apply`, chacune avec ses sources.
-- [ ] README à jour (manifestes lus, exclusions par langage, fiches livrées).
+- [x] Les fiches `rust`, `python` et `swift` sont dans `resources/knowledge/`, validées par
+      `workflows:apply` sur le clone de cette application (3 brouillons appliqués, aucun refusé), chacune avec ses
+      sources ; `KnowledgeTest` les compte parmi les fiches livrées.
+- [x] README à jour (manifestes lus, exclusions par langage, fiches livrées).
 - [x] `composer qa` vert (1 220 tests) ; jeu `lowest` exercé dans une copie (1 218 tests).
 
 ## Conséquences
