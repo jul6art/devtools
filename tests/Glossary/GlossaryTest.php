@@ -17,6 +17,12 @@ use Jul6Art\DevTools\Glossary\XmlGlossaryStore;
 use Jul6Art\DevTools\Inspection\Graph\WorkflowBuilder;
 use Jul6Art\DevTools\Inspection\InspectionOptions;
 use Jul6Art\DevTools\Inspection\InspectionPipeline;
+use Jul6Art\DevTools\Inspection\Model\EntryPoint;
+use Jul6Art\DevTools\Inspection\Model\FileRef;
+use Jul6Art\DevTools\Inspection\Model\FileRole;
+use Jul6Art\DevTools\Inspection\Model\Workflow;
+use Jul6Art\DevTools\Inspection\Model\WorkflowId;
+use Jul6Art\DevTools\Inspection\Model\WorkflowType;
 use Jul6Art\DevTools\Project\ProjectRoot;
 use Jul6Art\DevTools\Tests\Inspection\Graph\GraphFixture;
 use Jul6Art\DevTools\Tests\Support\GitRepository;
@@ -79,6 +85,27 @@ final class GlossaryTest extends TestCase
         self::assertStringContainsString('<workflow id="route.refunds.paid" title=', $brief);
         self::assertStringContainsString('<draft path=".devtools/pending/glossary.draft.xml"/>', $brief);
         self::assertFileDoesNotExist($project.'/docs/workflows/glossary.md', 'Nothing defined, no page.');
+    }
+
+    /**
+     * A screen's term is its component: the title when it names one (`CartSummaryComponent`, a native adapter's), the
+     * entry point's name when the title is a sentence (the Claude path writes `The library: its tracks…`).
+     */
+    public function testAScreenIsNamedByItsComponentNotByASentence(): void
+    {
+        $screen = static fn (string $id, string $title, string $name): Workflow => new Workflow(
+            new WorkflowId($id),
+            WorkflowType::ui(),
+            $title,
+            new EntryPoint('view', $name, new FileRef('Sources/'.$name.'.swift', FileRole::Component)),
+        );
+
+        $terms = new GlossaryCollector()->collect([
+            $screen('ui.library-view', 'The library: its tracks by kind, the lyrics searched', 'LibraryView'),
+            $screen('ui.cart-summary', 'CartSummaryComponent', 'app-cart-summary'),
+        ]);
+
+        self::assertSame(['CartSummary', 'LibraryView'], array_values(array_map(static fn (array $term): string => $term['name'], $terms)));
     }
 
     public function testATermSetAsideIsNeverProposedAgain(): void
