@@ -7,7 +7,8 @@ namespace Jul6Art\DevTools\Stack\Detector;
 use Jul6Art\DevTools\Stack\StackProfile;
 
 /**
- * Go, Python, Rust and Java: language and package manager only, left to the Claude path (ADR-0005).
+ * Go, Python, Rust and Java: language and package manager only, left to the Claude path (ADR-0005); each
+ * excludes what its language builds (ADR-0056).
  */
 final readonly class LanguageOnlyDetector implements StackDetectorInterface
 {
@@ -18,6 +19,8 @@ final readonly class LanguageOnlyDetector implements StackDetectorInterface
         private string $language,
         private string $packageManager,
         private string $nameKey,
+        /** @var list<string> */
+        private array $built,
     ) {
     }
 
@@ -27,10 +30,10 @@ final readonly class LanguageOnlyDetector implements StackDetectorInterface
     public static function all(): array
     {
         return [
-            new self('go.mod', 'go', 'go', 'module'),
-            new self('pyproject.toml', 'python', 'pip', 'name'),
-            new self('Cargo.toml', 'rust', 'cargo', 'name'),
-            new self('pom.xml', 'java', 'maven', 'artifactId'),
+            new self('go.mod', 'go', 'go', 'module', []),
+            new self('pyproject.toml', 'python', 'pip', 'name', ['.venv', '__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache']),
+            new self('Cargo.toml', 'rust', 'cargo', 'name', ['target']),
+            new self('pom.xml', 'java', 'maven', 'artifactId', []),
         ];
     }
 
@@ -41,7 +44,7 @@ final readonly class LanguageOnlyDetector implements StackDetectorInterface
             return null;
         }
 
-        return new StackProfile($root, $this->language, null, null, $this->packageManagerIn($directory), ['.'], [], $excludes, 'claude', $this->language);
+        return new StackProfile($root, $this->language, null, null, $this->packageManagerIn($directory), ['.'], [], [...$excludes, ...$this->built], 'claude', $this->language);
     }
 
     #[\Override]

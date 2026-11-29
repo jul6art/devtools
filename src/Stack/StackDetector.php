@@ -10,6 +10,7 @@ use Jul6Art\DevTools\Stack\Detector\ComposerDetector;
 use Jul6Art\DevTools\Stack\Detector\LanguageOnlyDetector;
 use Jul6Art\DevTools\Stack\Detector\NodeDetector;
 use Jul6Art\DevTools\Stack\Detector\StackDetectorInterface;
+use Jul6Art\DevTools\Stack\Detector\SwiftDetector;
 
 /**
  * Answers "what is this project?" from its manifests (specs § 4.3 step 1, ADR-0005).
@@ -29,7 +30,7 @@ final readonly class StackDetector
      */
     public function __construct(?array $detectors = null)
     {
-        $this->detectors = $detectors ?? [new ComposerDetector(), new NodeDetector(), ...LanguageOnlyDetector::all()];
+        $this->detectors = $detectors ?? [new ComposerDetector(), new NodeDetector(), new SwiftDetector(), ...LanguageOnlyDetector::all()];
     }
 
     public function detect(ProjectRoot $project, Config $config, ?StackDocument $previous = null): StackDocument

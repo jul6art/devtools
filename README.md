@@ -252,7 +252,8 @@ being silently rewritten. A file written by a newer DevTools asks you to update 
 ### `devtools stack:detect [path]`
 
 Reads the project's manifests — `composer.json` and `composer.lock`, `package.json` and its lock,
-`go.mod`, `pyproject.toml`, `Cargo.toml`, `pom.xml` — without running anything, and writes
+`go.mod`, `pyproject.toml`, `Cargo.toml`, `pom.xml`, `Package.swift` — and the marks of a Swift application
+(an Xcode project, or an `Info.plist` beside a `Sources/` folder), without running anything, and writes
 `.devtools/stack.xml`:
 
 ```shell
@@ -275,6 +276,12 @@ reported as framework `node`, and the directories of its entry points join its s
 tooling. A `tsconfig.json` with `checkJs` keeps the language `javascript`. A framework version comes
 from the lock file when there is one, from the constraint otherwise. The adapter says who finds the workflows:
 `symfony`, `laravel`, `angular`, `express` and `generic-php` are native; everything else goes to Claude.
+
+A Swift application is a stack: a `Package.swift` (package manager `swiftpm`, its name read from the
+manifest), an Xcode project (`xcode`), or an app assembled by a script — an `Info.plist` and a `Sources/`
+folder together (`none`); its sources are `Sources/` and its tests `Tests/` when they exist. Each language
+excludes what it builds, on top of the project's exclusions: `target` for Rust, `.venv`, `__pycache__`,
+`.pytest_cache`, `.mypy_cache` and `.ruff_cache` for Python, `.build` and `DerivedData` for Swift.
 
 ⚠️ **A wrong detection is corrected in `stack.xml`, not with an option.** Mark the element
 `locked="true"` and every later detection keeps it — the correction is committed and shared:

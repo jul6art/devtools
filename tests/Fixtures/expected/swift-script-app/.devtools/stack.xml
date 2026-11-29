@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<stacks xmlns="https://github.com/jul6art/devtools/schema/stack/1" schema-version="1">
+  <project name="swift-script-app"/>
+  <stack root=".">
+    <language>swift</language>
+    <package-manager>none</package-manager>
+    <adapter>claude</adapter>
+    <knowledge>swift</knowledge>
+    <sources>
+      <dir>Sources</dir>
+    </sources>
+    <tests>
+      <dir>Tests</dir>
+    </tests>
+    <excludes>
+      <dir>.build</dir>
+      <dir>.devtools</dir>
+      <dir>.git</dir>
+      <dir>DerivedData</dir>
+      <dir>build</dir>
+      <dir>dist</dir>
+      <dir>node_modules</dir>
+      <dir>var</dir>
+      <dir>vendor</dir>
+    </excludes>
+  </stack>
+</stacks>
