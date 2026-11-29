@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jul6Art\DevTools\Tracking;
 
+use Jul6Art\DevTools\Config\XmlConfigReader;
 use Jul6Art\DevTools\Inspection\Model\WorkflowGroup;
 use Jul6Art\DevTools\Inspection\Model\WorkflowId;
 use Jul6Art\DevTools\Inspection\Model\WorkflowType;
@@ -57,9 +58,17 @@ final readonly class DevToolsDirectory
      */
     public static function documented(ProjectRoot $root): self
     {
-        $index = new self($root)->indexFile();
+        $directory = new self($root);
+        $index = $directory->indexFile();
 
-        return new self($root, is_file($index) ? new XmlIndexStore(new WorkflowTypeRegistry())->read($index)->docs : null);
+        if (!is_file($index)) {
+            return $directory;
+        }
+
+        // The index lists the workflows of the project's own types too: they are declared in its config.
+        $types = new WorkflowTypeRegistry(new XmlConfigReader()->read($directory->configFile())->customTypes);
+
+        return new self($root, new XmlIndexStore($types)->read($index)->docs);
     }
 
     public function path(string $relative = ''): string
