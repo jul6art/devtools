@@ -58,6 +58,21 @@ final class DevToolsDirectoryTest extends TestCase
         self::assertSame('documentation/flux', DevToolsDirectory::documented($root)->docs);
     }
 
+    /**
+     * A project's own workflow types are in its index too: finding its pages must know them, or every
+     * command but `inspect` fails on the first index that holds one (found documenting a monorepo whose
+     * engine has `methods` and `capi`, 2026-11-29).
+     */
+    public function testAnIndexHoldingAWorkflowOfTheProjectsOwnTypeIsRead(): void
+    {
+        $root = new ProjectRoot($this->temporaryDirectory());
+        mkdir($root->path.'/.devtools');
+        file_put_contents($root->path.'/.devtools/config.xml', '<devtools xmlns="https://github.com/jul6art/devtools/schema/config/1" schema-version="1"><types><type name="methods" prefix="method"/></types></devtools>');
+        file_put_contents($root->path.'/.devtools/index.xml', '<index xmlns="https://github.com/jul6art/devtools/schema/index/1" schema-version="3" scanned-at="2026-11-29T12:00:00+00:00" docs="documentation/flux"><source vcs="none"/><workflow id="method.track.lyrics" type="methods" title="A track\'s lyrics" status="fresh" confidence="medium" mode="no-ai" updated="2026-11-29T12:00:00+00:00" page="methods/track.lyrics.md"/></index>');
+
+        self::assertSame('documentation/flux', DevToolsDirectory::documented($root)->docs);
+    }
+
     public function testAPageAndItsTrackingFileAreNamedAfterTheIdentifier(): void
     {
         $root = $this->temporaryDirectory();

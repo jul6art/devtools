@@ -161,6 +161,20 @@ final class ClaudeHookTest extends TestCase
         self::assertStringContainsString('The devtools MCP server answers list_workflows, get_workflow, impact and get_knowledge', $context);
     }
 
+    /**
+     * A workflow of the project's own type does not stop the start of a session from counting the others.
+     */
+    public function testTheStartOfASessionReadsAnIndexHoldingAWorkflowOfTheProjectsOwnType(): void
+    {
+        $config = $this->project.'/.devtools/config.xml';
+        file_put_contents($config, (string) preg_replace('#<types\s*/>|<types>\s*</types>#', '<types><type name="webhooks" prefix="webhook"/></types>', (string) file_get_contents($config), 1, $replaced));
+        self::assertSame(1, $replaced, 'The fixture declares its types.');
+        $index = $this->project.'/.devtools/index.xml';
+        file_put_contents($index, str_replace('</index>', '  <workflow id="webhook.stripe" type="webhooks" title="Stripe" status="fresh" confidence="medium" mode="no-ai" updated="2026-11-29T12:00:00+00:00" page="webhooks/stripe.md"/>'."\n".'</index>', (string) file_get_contents($index)));
+
+        self::assertStringContainsString('11 workflows', $this->context('session-start.json', 'SessionStart'));
+    }
+
     public function testTheProjectComesFromClaudeProjectDirWhenNoPathIsGiven(): void
     {
         putenv('CLAUDE_PROJECT_DIR='.$this->project);

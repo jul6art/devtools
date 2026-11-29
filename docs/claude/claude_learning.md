@@ -846,3 +846,27 @@
 - Vérifié par mutation : le filtre `client-dir` du calcul et sa reprise sur la déclaration du voisin, le `.{_format}`
   retiré, l'IRI écartée, le paquet du kit exigé, les contrôleurs d'API Platform, le préfixe `api` de l'identifiant,
   le `..` refusé dans `client-dir` — chacun rouge sans son correctif.
+
+### 2026-11-29 — ADR-0056 : une application Swift, les dossiers construits, et les types du projet dans l'index
+
+- ⚠️ **L'index se lisait sans les types du projet.** `DevToolsDirectory::documented()` et le hook `SessionStart`
+  lisaient `index.xml` avec un `WorkflowTypeRegistry` vide : le premier projet qui déclare ses propres types
+  (`<types>` de `config.xml` — ici `methods` et `capi`, les méthodes JSON et l'API C d'un moteur) faisait échouer
+  `workflows:apply`, la carte d'impact du MCP, la revue et le début de session, dès que l'index en contenait un. Le
+  premier `apply` passait (pas encore d'index), le second cassait. **Règle :** tout lecteur de l'index ou du suivi
+  construit son registre depuis `config.xml` (`new WorkflowTypeRegistry($config->customTypes)`), jamais vide ; un
+  test de lecture met dans l'index un workflow d'un type du projet
+  (`testAnIndexHoldingAWorkflowOfTheProjectsOwnTypeIsRead`, `testTheStartOfASessionReadsAnIndexHoldingAWorkflowOfTheProjectsOwnType`,
+  rouges sans le correctif).
+- **Une stack reconnue doit compter comme du code.** `CoverageCalculator::CODE_EXTENSIONS` ignorait `swift` : une
+  stack Swift n'avait ni fichier non couvert ni fichier nouveau, et la voie Claude ne demandait jamais de découverte
+  limitée. **Règle :** un détecteur qui ajoute un langage ajoute son extension à `CODE_EXTENSIONS`, avec un test de
+  couverture sur sa fixture (`testASwiftSourceNoWorkflowReferencesIsUncovered`, rouge sans l'extension).
+- **Un dépôt de fiche depuis les sources laisse `library.xml`** dans `resources/knowledge/` (la bibliothèque d'un
+  checkout, ADR-0041). Il porte le nom du projet d'où vient la fiche : il ne se commite pas, et
+  `testNoTestEverDepositsASheetInTheKnowledgeThisRepositoryShips` le refuse. **Règle :** après un dépôt voulu, on
+  retire `library.xml` et on ajoute la fiche à `SHIPPED`.
+- **Le nom d'un projet privé ne va pas dans ce dépôt public** : l'ADR-0056 nommait l'application d'où venait la passe,
+  corrigé au commit des fiches (comme l'ADR-0050 parlait d'« une application de l'écosystème »). Le message du premier
+  commit, déjà publié, le nomme encore.
+- `composer qa` dépasse les 300 s de Composer quand la machine est chargée : `COMPOSER_PROCESS_TIMEOUT=0 composer qa`.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jul6Art\DevTools\Claude\Hook;
 
+use Jul6Art\DevTools\Config\XmlConfigReader;
 use Jul6Art\DevTools\Inspection\Model\WorkflowTypeRegistry;
 use Jul6Art\DevTools\Tracking\DevToolsDirectory;
 use Jul6Art\DevTools\Tracking\IndexEntry;
@@ -26,7 +27,8 @@ final readonly class SessionStartHandler implements HookHandlerInterface
             return null;
         }
 
-        $index = new XmlIndexStore(new WorkflowTypeRegistry())->read($directory->indexFile());
+        $types = new WorkflowTypeRegistry(new XmlConfigReader()->read($directory->configFile())->customTypes);
+        $index = new XmlIndexStore($types)->read($directory->indexFile());
         $attention = array_values(array_filter($index->entries, static fn (IndexEntry $entry): bool => $entry->status->needsAttention()));
         $lines = [\sprintf('DevTools documents the workflows of this project: %d workflow%s, menu in %s/workflows.md.', \count($index->entries), 1 === \count($index->entries) ? '' : 's', $index->docs)];
 
