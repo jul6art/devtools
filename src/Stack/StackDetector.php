@@ -63,7 +63,7 @@ final readonly class StackDetector
             return new StackDocument($previous->projectName, $stacks, true);
         }
 
-        return new StackDocument($this->projectName($project->path), $stacks);
+        return new StackDocument($this->projectName($project->path, $previous?->projectName), $stacks);
     }
 
     /**
@@ -103,7 +103,11 @@ final readonly class StackDetector
         return $subdirectories;
     }
 
-    private function projectName(string $directory): string
+    /**
+     * A manifest's name, else the one the stack file already holds, else the folder's: a folder's name is
+     * only a first guess, which a clone or a worktree in another folder must not rewrite.
+     */
+    private function projectName(string $directory, ?string $previous): string
     {
         foreach ($this->detectors as $detector) {
             $name = $detector->projectName($directory);
@@ -113,6 +117,6 @@ final readonly class StackDetector
             }
         }
 
-        return basename($directory);
+        return null !== $previous && '' !== $previous ? $previous : basename($directory);
     }
 }

@@ -271,6 +271,37 @@ final class StackDetectorTest extends TestCase
         self::assertNull($stack->knowledgeKey);
     }
 
+    /**
+     * A folder's name is only a first guess: a clone or a worktree in another folder keeps the name the
+     * stack file holds, or each checkout would retitle the documentation it was given.
+     */
+    public function testANameTheFolderGaveIsKeptByACheckoutInAnotherFolder(): void
+    {
+        $first = $this->temporaryDirectory().'/atelier';
+        $second = $this->temporaryDirectory().'/atelier-review';
+
+        foreach ([$first, $second] as $directory) {
+            mkdir($directory.'/scripts', 0o777, true);
+            file_put_contents($directory.'/scripts/run.sh', "#!/bin/sh\n");
+        }
+
+        $named = new StackDetector()->detect(new ProjectRoot($first), new Config());
+
+        self::assertSame('atelier', $named->projectName);
+        self::assertSame('atelier', new StackDetector()->detect(new ProjectRoot($second), new Config(), $named)->projectName);
+    }
+
+    public function testAManifestNamesTheProjectOverTheNameTheFolderGave(): void
+    {
+        $directory = $this->temporaryDirectory().'/atelier';
+        mkdir($directory);
+        $guessed = new StackDetector()->detect(new ProjectRoot($directory), new Config());
+        file_put_contents($directory.'/composer.json', '{"name": "acme/forge"}');
+
+        self::assertSame('atelier', $guessed->projectName);
+        self::assertSame('acme/forge', new StackDetector()->detect(new ProjectRoot($directory), new Config(), $guessed)->projectName);
+    }
+
     public function testALockedElementSurvivesADetectionThatContradictsIt(): void
     {
         $root = new ProjectRoot($this->copyOf('symfony-minimal'));
