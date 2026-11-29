@@ -34,9 +34,10 @@ final class KnowledgeTest extends TestCase
 {
     use CopiesFixtureProjects;
     /**
-     * The sheets DevTools ships, one per major version of each stack it reads natively.
+     * The sheets DevTools ships, in alphabetical order: one per major version of each stack it reads
+     * natively, and one per language the Claude path documents without a framework (ADR-0056).
      */
-    private const array SHIPPED = ['angular-22.md', 'express-5.md', 'laravel-12.md', 'laravel-13.md', 'symfony-7.md', 'symfony-8.md'];
+    private const array SHIPPED = ['angular-22.md', 'express-5.md', 'laravel-12.md', 'laravel-13.md', 'python.md', 'rust.md', 'swift.md', 'symfony-7.md', 'symfony-8.md'];
 
     #[DataProvider('embeddedKnowledge')]
     public function testEveryEmbeddedKnowledgeFollowsTheCanvas(string $file): void
