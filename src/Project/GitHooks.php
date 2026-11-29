@@ -12,6 +12,8 @@ use Symfony\Component\Process\Process;
  * ⚠️ A hook that already exists is never overwritten: the block is appended between two markers and
  * removed at the byte on uninstall. Someone else's `pre-commit` is someone else's work.
  *
+ * The DevTools they run is the project's (`vendor/bin/devtools`), else the one on the PATH.
+ *
  * ⚠️ The hooks it writes never block a commit for a technical reason — DevTools missing, PHP missing,
  * project without `.devtools/`. A gate that stops the work because of itself is a gate that gets
  * uninstalled, and with it the one thing that kept the documentation honest.
@@ -130,10 +132,13 @@ final readonly class GitHooks
 
     private function body(string $hook, bool $strict): string
     {
+        // Without DevTools in the project (no Composer: a Rust, Swift or Python project), the one installed
+        // globally, on the PATH; without either, the commit goes through.
         $guard = <<<SH
             DEVTOOLS="\${DEVTOOLS:-{$this->binary}}"
             if [ ! -x "\$DEVTOOLS" ] && ! command -v "\$DEVTOOLS" >/dev/null 2>&1; then
-                exit 0
+                DEVTOOLS=devtools
+                command -v "\$DEVTOOLS" >/dev/null 2>&1 || exit 0
             fi
             if [ ! -d .devtools ]; then
                 exit 0
