@@ -18,7 +18,7 @@ use Jul6Art\DevTools\Stack\StackProfile;
  */
 final class CoverageCalculator
 {
-    public const array CODE_EXTENSIONS = ['go', 'java', 'js', 'jsx', 'kt', 'php', 'py', 'rb', 'rs', 'ts', 'tsx', 'twig', 'vue'];
+    public const array CODE_EXTENSIONS = ['go', 'java', 'js', 'jsx', 'kt', 'php', 'py', 'rb', 'rs', 'swift', 'ts', 'tsx', 'twig', 'vue'];
 
     /**
      * @param list<Workflow> $workflows
