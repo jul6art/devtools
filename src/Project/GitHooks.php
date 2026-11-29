@@ -54,7 +54,9 @@ final readonly class GitHooks
 
             $content = match (true) {
                 '' === trim($existing) => "#!/bin/sh\n".$block,
-                str_contains($existing, self::BEGIN) => (string) preg_replace('/'.preg_quote(self::BEGIN, '/').'.*?'.preg_quote(self::END, '/')."\n?/s", $block, $existing),
+                // A callback, not a replacement string: the block's `$1`, `$2` and `$3` are the hook's
+                // arguments, which a replacement string would read as groups of the expression and empty.
+                str_contains($existing, self::BEGIN) => (string) preg_replace_callback('/'.preg_quote(self::BEGIN, '/').'.*?'.preg_quote(self::END, '/')."\n?/s", static fn (): string => $block, $existing),
                 default => rtrim($existing, "\n")."\n\n".$block,
             };
 

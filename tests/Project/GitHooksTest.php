@@ -169,6 +169,24 @@ final class GitHooksTest extends TestCase
     }
 
     /**
+     * The block a second installation puts in place of the first is written as it is: a regular
+     * expression's replacement would read the hook's `$1`, `$2` and `$3` as its own groups, empty
+     * them, and leave a post-checkout that never runs again.
+     */
+    public function testAReinstalledHookKeepsItsArguments(): void
+    {
+        $project = $this->repository();
+        $hooks = new GitHooks();
+        $hooks->install(new ProjectRoot($project));
+        $first = (string) file_get_contents($project.'/.git/hooks/post-checkout');
+
+        $hooks->install(new ProjectRoot($project));
+
+        self::assertSame($first, (string) file_get_contents($project.'/.git/hooks/post-checkout'));
+        self::assertStringContainsString('"$1" = "$2"', $first);
+    }
+
+    /**
      * @return iterable<string, array{string, string, string, bool}>
      */
     public static function checkouts(): iterable
