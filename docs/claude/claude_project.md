@@ -277,6 +277,10 @@ périmètre de `.php-cs-fixer.dist.php`, exclusions comprises — `fix tests` a 
 - **v3.5.0 étiquetée le 2026-11-09** (ADR-0051, pour la migration pilote de devinthecode) : Packagist la voit dès
   la poussée de l'étiquette ; sa release GitHub (phar, attestation, image) se construit au prochain passage mensuel,
   les Actions étant coupées.
+- **v3.11.0 étiquetée le 2026-11-29** (ADR-0056 : une application Swift est une stack, chaque langage écarte ce qu'il
+  construit, les fiches Rust, Python et Swift ; l'index lu avec les types du projet ; Swift compté comme du code), pour
+  la passe DevTools d'un monorepo Rust, Python et Swift. Sa release GitHub (phar, attestation, image) se construit au
+  prochain passage mensuel.
 - ⚠️ **`TODO.md` est indexé vide en permanence** : jamais de `git commit` sans avoir vérifié
   `git diff --cached --name-only` — il embarquerait ce fichier (arrivé deux fois le 2026-10-21, dont une
   poussée, réparée par `cc410df`). Le retirer le temps du commit : `git rm --cached -f TODO.md`, puis
