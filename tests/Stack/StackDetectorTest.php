@@ -40,7 +40,7 @@ final class StackDetectorTest extends TestCase
      */
     public static function fixtureProjects(): iterable
     {
-        foreach (['symfony-minimal', 'laravel-minimal', 'plain-php', 'node-express', 'angular-minimal', 'monorepo', 'node-app-monorepo'] as $project) {
+        foreach (['symfony-minimal', 'laravel-minimal', 'plain-php', 'node-express', 'angular-minimal', 'monorepo', 'node-app-monorepo', 'swift-script-app', 'polyglot-monorepo'] as $project) {
             yield $project => [$project];
         }
     }
@@ -173,6 +173,89 @@ final class StackDetectorTest extends TestCase
         // Comments are common in a tsconfig: the file keeps the verdict its presence gave, and nothing throws.
         file_put_contents($project.'/worker/tsconfig.json', "// generated\n{\"compilerOptions\": {\"checkJs\": true}}");
         self::assertSame('typescript', new StackDetector()->detect(new ProjectRoot($project), new Config())->stacks[1]->language);
+    }
+
+    /** ADR-0056: an application assembled by a script, without Xcode or SwiftPM, is a stack. */
+    public function testASwiftApplicationBuiltByAScriptIsAStack(): void
+    {
+        $stack = $this->onlyStack('swift-script-app');
+
+        self::assertSame(['swift', null, null, 'none'], [$stack->language, $stack->framework, $stack->version, $stack->packageManager]);
+        self::assertSame(['claude', 'swift'], [$stack->adapter, $stack->knowledgeKey]);
+        self::assertSame(['Sources'], $stack->sourceDirs);
+        self::assertSame(['Tests'], $stack->testDirs);
+    }
+
+    public function testAPackageSwiftGivesSwiftPmAndItsName(): void
+    {
+        $project = $this->temporaryDirectory().'/lyrics';
+        mkdir($project.'/Sources/Lyrics', 0o777, true);
+        file_put_contents($project.'/Package.swift', "// swift-tools-version:6.2\nimport PackageDescription\n\nlet package = Package(\n    name: \"Lyrics\",\n    targets: [.target(name: \"Lyrics\")]\n)\n");
+
+        $document = new StackDetector()->detect(new ProjectRoot($project), new Config());
+        $stack = $document->stacks[0];
+
+        self::assertSame(['swift', 'swiftpm', 'swift'], [$stack->language, $stack->packageManager, $stack->knowledgeKey]);
+        self::assertNull($stack->version, 'A version is a framework\'s: the tools version is not kept.');
+        self::assertSame(['Sources'], $stack->sourceDirs);
+        self::assertSame([], $stack->testDirs);
+        self::assertSame('Lyrics', $document->projectName);
+    }
+
+    public function testAnXcodeProjectGivesXcode(): void
+    {
+        $project = $this->temporaryDirectory().'/notes';
+        mkdir($project.'/Notes.xcodeproj', 0o777, true);
+
+        $stack = new StackDetector()->detect(new ProjectRoot($project), new Config())->stacks[0];
+
+        self::assertSame(['swift', 'xcode', ['.']], [$stack->language, $stack->packageManager, $stack->sourceDirs]);
+    }
+
+    /**
+     * @return iterable<string, array{bool, bool}>
+     */
+    public static function halfSwiftApplications(): iterable
+    {
+        yield 'an Info.plist alone' => [true, false];
+        yield 'a Sources folder alone' => [false, true];
+    }
+
+    #[DataProvider('halfSwiftApplications')]
+    public function testAnInfoPlistOrASourcesFolderAloneIsNotASwiftApplication(bool $plist, bool $sources): void
+    {
+        $project = $this->temporaryDirectory().'/half';
+        mkdir($project);
+        if ($plist) {
+            file_put_contents($project.'/Info.plist', '<plist version="1.0"><dict/></plist>');
+        }
+        if ($sources) {
+            mkdir($project.'/Sources');
+        }
+
+        self::assertSame('unknown', new StackDetector()->detect(new ProjectRoot($project), new Config())->stacks[0]->language);
+    }
+
+    /** ADR-0056: each language excludes what it builds, and only its own stacks do. */
+    public function testEachLanguageExcludesWhatItBuilds(): void
+    {
+        $stacks = new StackDetector()->detect(new ProjectRoot(self::PROJECTS.'/polyglot-monorepo'), new Config(excludes: ['docs']))->stacks;
+
+        self::assertSame(['app', 'engine', 'lab'], array_map(static fn (StackProfile $stack): string => $stack->root, $stacks));
+        [$app, $engine, $lab] = $stacks;
+        self::assertSame(['swift', 'rust', 'python'], [$app->language, $engine->language, $lab->language]);
+        self::assertContains('target', $engine->excludedDirs);
+        self::assertNotContains('target', $lab->excludedDirs);
+        foreach (['.venv', '__pycache__', '.pytest_cache', '.mypy_cache', '.ruff_cache'] as $built) {
+            self::assertContains($built, $lab->excludedDirs);
+            self::assertNotContains($built, $engine->excludedDirs);
+        }
+        self::assertContains('.build', $app->excludedDirs);
+        self::assertContains('DerivedData', $app->excludedDirs);
+        foreach ($stacks as $stack) {
+            self::assertContains('docs', $stack->excludedDirs, 'The project\'s own exclusions still apply.');
+        }
+        self::assertNotContains('target', $this->onlyStack('symfony-minimal')->excludedDirs);
     }
 
     public function testAProjectWithoutAKnownManifestIsLeftToClaude(): void
