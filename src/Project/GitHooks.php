@@ -152,6 +152,19 @@ final readonly class GitHooks
             'pre-commit' => $strict
                 ? "\$DEVTOOLS workflows:check || exit 1\n"
                 : "\$DEVTOOLS workflows:check || echo '/!\\ the workflow documentation has drifted: devtools workflows:diff' >&2\nexit 0\n",
+            // The facts follow a branch that moves. A fresh clone or worktree (the previous HEAD is the null
+            // commit) holds the facts its commit was given: inspecting there would only write what another
+            // DevTools version thinks and leave the new checkout modified. A file checked out ($3 = 0), or a
+            // branch created where HEAD is, moves nothing either.
+            'post-checkout' => <<<'SH'
+                case "$1" in *[!0]*) ;; *) exit 0 ;; esac
+                if [ "$3" != 1 ] || [ "$1" = "$2" ]; then
+                    exit 0
+                fi
+                $DEVTOOLS workflows:inspect --no-ai >/dev/null 2>&1 || true
+                exit 0
+
+                SH,
             default => "\$DEVTOOLS workflows:inspect --no-ai >/dev/null 2>&1 || true\nexit 0\n",
         };
     }
