@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<stacks xmlns="https://github.com/jul6art/devtools/schema/stack/1" schema-version="1">
+  <project name="polyglot-monorepo"/>
+  <stack root="app">
+    <language>swift</language>
+    <package-manager>none</package-manager>
+    <adapter>claude</adapter>
+    <knowledge>swift</knowledge>
+    <sources>
+      <dir>Sources</dir>
+    </sources>
+    <tests/>
+    <excludes>
+      <dir>.build</dir>
+      <dir>.devtools</dir>
+      <dir>.git</dir>
+      <dir>DerivedData</dir>
+      <dir>build</dir>
+      <dir>dist</dir>
+      <dir>node_modules</dir>
+      <dir>var</dir>
+      <dir>vendor</dir>
+    </excludes>
+  </stack>
+  <stack root="engine">
+    <language>rust</language>
+    <package-manager>cargo</package-manager>
+    <adapter>claude</adapter>
+    <knowledge>rust</knowledge>
+    <sources>
+      <dir>.</dir>
+    </sources>
+    <tests/>
+    <excludes>
+      <dir>.devtools</dir>
+      <dir>.git</dir>
+      <dir>build</dir>
+      <dir>dist</dir>
+      <dir>node_modules</dir>
+      <dir>target</dir>
+      <dir>var</dir>
+      <dir>vendor</dir>
+    </excludes>
+  </stack>
+  <stack root="lab">
+    <language>python</language>
+    <package-manager>uv</package-manager>
+    <adapter>claude</adapter>
+    <knowledge>python</knowledge>
+    <sources>
+      <dir>.</dir>
+    </sources>
+    <tests/>
+    <excludes>
+      <dir>.devtools</dir>
+      <dir>.git</dir>
+      <dir>.mypy_cache</dir>
+      <dir>.pytest_cache</dir>
+      <dir>.ruff_cache</dir>
+      <dir>.venv</dir>
+      <dir>__pycache__</dir>
+      <dir>build</dir>
+      <dir>dist</dir>
+      <dir>node_modules</dir>
+      <dir>var</dir>
+      <dir>vendor</dir>
+    </excludes>
+  </stack>
+</stacks>
