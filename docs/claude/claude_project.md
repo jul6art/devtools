@@ -281,6 +281,8 @@ périmètre de `.php-cs-fixer.dist.php`, exclusions comprises — `fix tests` a 
   construit, les fiches Rust, Python et Swift ; l'index lu avec les types du projet ; Swift compté comme du code), pour
   la passe DevTools d'un monorepo Rust, Python et Swift. Sa release GitHub (phar, attestation, image) se construit au
   prochain passage mensuel.
+- **v3.11.1 étiquetée le 2026-11-29** : les hooks git retombent sur `devtools` du `PATH` sans `vendor/`, et le terme
+  d'un écran du glossaire est son composant, pas une phrase.
 - ⚠️ **`TODO.md` est indexé vide en permanence** : jamais de `git commit` sans avoir vérifié
   `git diff --cached --name-only` — il embarquerait ce fichier (arrivé deux fois le 2026-10-21, dont une
   poussée, réparée par `cc410df`). Le retirer le temps du commit : `git rm --cached -f TODO.md`, puis
