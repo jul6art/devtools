@@ -54,7 +54,9 @@ final class MenuRendererTest extends TestCase
     {
         $menu = $this->menu();
 
-        self::assertStringContainsString("## To check\n\n- ⚠ [`command.app.import-catalog`](commands/app.import-catalog.md) — waiting for Claude\n- ⚠ [`route.order.new`](routes/order.new.md) — stale", $menu);
+        // ADR-0058: only versioned facts — a page Claude has yet to write is not one of them.
+        self::assertStringContainsString("## To check\n\n- ⚠ [`route.order.new`](routes/order.new.md) — stale\n\n## Not covered", $menu);
+        self::assertStringNotContainsString('waiting for Claude', $menu);
         self::assertStringContainsString("## Not covered\n\n- `src/A.php` — no workflow references this file\n- `src/Util/StringHelper.php`", $menu);
     }
 
@@ -110,7 +112,7 @@ final class MenuRendererTest extends TestCase
     {
         $entries = [
             self::entry('route.admin.user.index', '/admin/users', 'admin.user'),
-            self::entry('route.admin.user.edit', '/admin/users/{id}/edit', 'admin.user'),
+            self::entry('route.admin.user.edit', '/admin/users/{id}/edit', 'admin.user', TrackingStatus::Stale),
             self::entry('route.health', '/health', null),
         ];
 
@@ -122,17 +124,21 @@ final class MenuRendererTest extends TestCase
 
         self::assertStringContainsString('## Routes (3)', $menu, 'The count is of workflows, never of groups.');
         self::assertStringContainsString('- [/admin/users](routes/admin.user/README.md) — `admin.user` · 2 routes · updated 2026-09-16', $menu);
-        self::assertStringNotContainsString('routes/admin.user/edit.md', $menu, 'A grouped route is listed on the page of its group.');
+        $routes = explode('## ', $menu)[1] ?? '';
+        self::assertStringNotContainsString('routes/admin.user/edit.md', $routes, 'A grouped route is listed on the page of its group.');
+        // "To check" links to the page of each workflow: it is about what a workflow needs, not about how the
+        // menu is laid out.
+        self::assertStringContainsString('- ⚠ [`route.admin.user.edit`](routes/admin.user/edit.md) — stale', $menu);
         self::assertStringContainsString('- [/health](routes/health.md)', $menu, 'A workflow outside any group keeps its line.');
     }
 
-    private static function entry(string $id, string $title, ?string $group): IndexEntry
+    private static function entry(string $id, string $title, ?string $group, TrackingStatus $status = TrackingStatus::Fresh): IndexEntry
     {
         return new IndexEntry(
             new WorkflowId($id),
             WorkflowType::routes(),
             $title,
-            TrackingStatus::Fresh,
+            $status,
             Confidence::High,
             GenerationMode::NoAi,
             new \DateTimeImmutable('2026-09-16T15:00:00+02:00'),
@@ -151,6 +157,6 @@ final class MenuRendererTest extends TestCase
             [TrackingFixtures::orderNew(TrackingStatus::Stale), TrackingFixtures::importCatalog()],
         );
 
-        return new MenuRenderer()->render($stacks, $index, [new FileRef('src/Util/StringHelper.php'), new FileRef('src/A.php')], [new WorkflowId('command.app.import-catalog')]);
+        return new MenuRenderer()->render($stacks, $index, [new FileRef('src/Util/StringHelper.php'), new FileRef('src/A.php')]);
     }
 }

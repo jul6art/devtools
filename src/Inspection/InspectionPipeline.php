@@ -376,7 +376,10 @@ final readonly class InspectionPipeline
             $this->writeDiscoveryBriefs($directory, $config, $discoveries, $knowledge, $report);
         }
         $glossary = $this->glossary($directory, $config, $workflows, $knowledge, $options, $report);
-        $pending = $options->noAi ? [] : $this->writeBriefs($directory, $config, $knowledge, $stackOf, $workflows, $decisions, $documents, $types, $options, $report, $glossary);
+
+        if (!$options->noAi) {
+            $this->writeBriefs($directory, $config, $knowledge, $stackOf, $workflows, $decisions, $documents, $types, $options, $report, $glossary);
+        }
 
         $progress->stage('Index, menu and graph');
         $indexStore = new XmlIndexStore($types, $this->writer);
@@ -401,7 +404,7 @@ final readonly class InspectionPipeline
             $report->warnings[] = \sprintf('The scenario %s is %s.', $scenario, $reason);
         }
 
-        $this->writer->write($directory->menuFile(), new MenuRenderer()->render($stacks, $index, $uncovered, $pending, $config->customTypes, $directory->docs, $scenarios, is_file($directory->root->absolute($directory->docs.'/glossary.md')), $links));
+        $this->writer->write($directory->menuFile(), new MenuRenderer()->render($stacks, $index, $uncovered, $config->customTypes, $directory->docs, $scenarios, is_file($directory->root->absolute($directory->docs.'/glossary.md')), $links));
         $this->writer->write($directory->overviewFile(), new GraphRenderer()->render($workflows));
 
         // ADR-0039: what a question is answered from, once the pages are written.
@@ -683,10 +686,8 @@ final readonly class InspectionPipeline
      * @param list<Workflow>                   $workflows
      * @param array<string, FreshnessDecision> $decisions
      * @param list<TrackingDocument>           $documents
-     *
-     * @return list<WorkflowId> the workflows waiting for a writing
      */
-    private function writeBriefs(DevToolsDirectory $directory, Config $config, array $knowledge, array $stackOf, array $workflows, array $decisions, array $documents, WorkflowTypeRegistry $types, InspectionOptions $options, InspectionReport $report, Glossary $glossary = new Glossary()): array
+    private function writeBriefs(DevToolsDirectory $directory, Config $config, array $knowledge, array $stackOf, array $workflows, array $decisions, array $documents, WorkflowTypeRegistry $types, InspectionOptions $options, InspectionReport $report, Glossary $glossary = new Glossary()): void
     {
         new Filesystem()->remove([...glob($directory->path('pending/page.*.brief.xml')) ?: [], ...glob($directory->path('pending/page.*.model.xml')) ?: [], ...glob($directory->path('pending/group.*.brief.xml')) ?: []]);
 
@@ -698,7 +699,6 @@ final readonly class InspectionPipeline
 
         $briefs = new XmlPageBriefStore($types, $this->writer);
         $models = new ModelXmlSerializer($types);
-        $pending = [];
 
         foreach ($workflows as $workflow) {
             $document = $byId[$workflow->id->value] ?? null;
@@ -742,12 +742,9 @@ final readonly class InspectionPipeline
                 terms: $glossary->of($workflow->id->value),
             ));
             self::countBrief($report, $briefPath, $directory->root->absolute($modelPath));
-            $pending[] = $workflow->id;
         }
 
         $this->writeGroupBriefs($directory, $config, $workflows, $options, $report);
-
-        return $pending;
     }
 
     /**

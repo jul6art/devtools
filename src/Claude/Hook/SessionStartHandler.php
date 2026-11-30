@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jul6Art\DevTools\Claude\Hook;
 
+use Jul6Art\DevTools\Ai\PendingBriefs;
 use Jul6Art\DevTools\Config\XmlConfigReader;
 use Jul6Art\DevTools\Inspection\Model\WorkflowTypeRegistry;
 use Jul6Art\DevTools\Tracking\DevToolsDirectory;
@@ -12,7 +13,8 @@ use Jul6Art\DevTools\Tracking\XmlIndexStore;
 
 /**
  * At the start of a session, one paragraph (ADR-0019): how many workflows are documented and where, which
- * ones need attention, and how to ask what a change touches.
+ * ones need attention, the briefs waiting for Claude on this machine (ADR-0058), and how to ask what a change
+ * touches.
  */
 final readonly class SessionStartHandler implements HookHandlerInterface
 {
@@ -34,6 +36,12 @@ final readonly class SessionStartHandler implements HookHandlerInterface
 
         if ([] !== $attention) {
             $lines[] = \sprintf('⚠ %d to check: %s — devtools workflows:check says why.', \count($attention), implode(', ', array_map(static fn (IndexEntry $entry): string => $entry->id->value.' ('.$entry->status->value.')', $attention)));
+        }
+
+        $pending = PendingBriefs::in($directory);
+
+        if (0 < $pending->count()) {
+            $lines[] = \sprintf('⚠ %d brief%s for Claude in %s/pending/ (%s): write the drafts they ask for, then devtools workflows:apply.', $pending->count(), 1 === $pending->count() ? ' waits' : 's wait', DevToolsDirectory::NAME, $pending->describe());
         }
 
         $lines[] = 'Before changing a file, devtools workflows:impact <file> names the workflows it reaches; a hook adds that to your context on every edit.';

@@ -16,7 +16,6 @@ No workflow found for: Async, UI, Integrations, Data.
 
 ## To check
 
-- ⚠ [`command.app.import-catalog`](commands/app.import-catalog.md) — waiting for Claude
 - ⚠ [`route.order.new`](routes/order.new.md) — stale
 
 ## Not covered
