@@ -86,7 +86,7 @@ final readonly class JavaScriptSources
     {
         $claude = new ClaudeDrivenAdapter()->extract($root, $stack, $config, $extractor);
 
-        return new AdapterResult($claude->candidates, $claude->templateDirectories, $claude->warnings, $cause.' The stack is left to the Claude path.', $claude->workflows, $claude->uncovered, $claude->discovery, $nodeCalls);
+        return new AdapterResult($claude->candidates, $claude->templateDirectories, $claude->warnings, $cause.' The stack is left to the Claude path.', $claude->workflows, $claude->uncovered, $claude->discovery, $nodeCalls, changed: $claude->changed);
     }
 
     /**

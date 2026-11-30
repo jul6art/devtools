@@ -14,6 +14,7 @@ final readonly class DiscoveryBrief
      * @param list<string> $excludes
      * @param list<string> $types             workflow types in force
      * @param list<string> $limitedTo         the only files to look at; empty for a whole discovery
+     * @param list<string> $changed           among them, the files that declare entry points the discovery knows and changed since Claude saw them (ADR-0057)
      */
     public function __construct(
         public string $slug,
@@ -26,6 +27,7 @@ final readonly class DiscoveryBrief
         public string $promptPath,
         public array $limitedTo,
         public string $draftPath,
+        public array $changed = [],
     ) {
     }
 

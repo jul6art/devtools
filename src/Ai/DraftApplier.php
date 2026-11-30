@@ -13,6 +13,7 @@ use Jul6Art\DevTools\Glossary\GlossaryDraftApplier;
 use Jul6Art\DevTools\Glossary\XmlGlossaryStore;
 use Jul6Art\DevTools\Inspection\Adapter\Claude\Discovery;
 use Jul6Art\DevTools\Inspection\Adapter\Claude\XmlDiscoveryBriefStore;
+use Jul6Art\DevTools\Inspection\Adapter\Claude\XmlSeenFilesStore;
 use Jul6Art\DevTools\Inspection\Model\Confidence;
 use Jul6Art\DevTools\Inspection\Model\EntryPoint;
 use Jul6Art\DevTools\Inspection\Model\FileRef;
@@ -365,6 +366,7 @@ final readonly class DraftApplier
             }
 
             $this->writer->write($discoveryFile, $serializer->serialize(new InspectionResult($draft->stack, array_values($workflows), array_values($uncoveredByPath))));
+            $this->rememberWhatClaudeSaw($directory, $brief->slug, $brief->limitedTo, array_values($workflows));
         } catch (InvalidXml|InvalidModel|WorkflowIdCollision $invalid) {
             $result->refused[$id] = [$invalid->getMessage()];
 
@@ -373,6 +375,32 @@ final readonly class DraftApplier
 
         new Filesystem()->remove([$draftFile, $directory->path('pending/'.$id.'.brief.xml')]);
         $result->accepted[] = $id;
+    }
+
+    /**
+     * The fingerprint of each file that declares an entry point, as Claude has just read it (ADR-0057): every one
+     * after a whole discovery, those of the brief after a limited one, the others kept as they were. A file that
+     * declares no entry point any more leaves.
+     *
+     * @param list<string>   $limitedTo the files the brief asked about; none for a whole discovery
+     * @param list<Workflow> $workflows the discovery as written
+     */
+    private function rememberWhatClaudeSaw(DevToolsDirectory $directory, string $slug, array $limitedTo, array $workflows): void
+    {
+        $store = new XmlSeenFilesStore($this->writer);
+        $file = Discovery::seenFile($directory, $slug);
+        $entryPointFiles = Discovery::entryPointFiles($workflows);
+        $seen = array_intersect_key($store->read($file), array_flip($entryPointFiles));
+
+        foreach ([] === $limitedTo ? $entryPointFiles : array_intersect($entryPointFiles, $limitedTo) as $path) {
+            $sha256 = hash_file('sha256', $directory->root->absolute($path));
+
+            if (false !== $sha256) {
+                $seen[$path] = $sha256;
+            }
+        }
+
+        $store->write($file, $slug, $seen);
     }
 
     /**

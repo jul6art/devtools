@@ -518,7 +518,7 @@ final readonly class InspectionPipeline
     }
 
     /**
-     * @return array{list<Workflow>, list<FileRef>, array<string, StackProfile>, list<array{StackProfile, list<string>}>} workflows, uncovered files, the stack of each workflow, and the discoveries Claude has to make
+     * @return array{list<Workflow>, list<FileRef>, array<string, StackProfile>, list<array{StackProfile, list<string>, list<string>}>} workflows, uncovered files, the stack of each workflow, and the discoveries Claude has to make
      */
     private function workflowsOf(ProjectRoot $root, StackDocument $stacks, Config $config, InspectionReport $report, ProgressReporter $progress): array
     {
@@ -550,7 +550,7 @@ final readonly class InspectionPipeline
             }
 
             if (null !== $found->discovery) {
-                $discoveries[] = [$stack, $found->discovery];
+                $discoveries[] = [$stack, $found->discovery, $found->changed];
             }
 
             // The Claude path hands over complete workflows; native adapters hand over entry points.
@@ -842,17 +842,17 @@ final readonly class InspectionPipeline
     }
 
     /**
-     * A brief for every stack of the Claude path that needs a discovery — whole, or limited to new files — once
-     * its knowledge exists.
+     * A brief for every stack of the Claude path that needs a discovery — whole, or limited to new files and to
+     * the files of entry points that changed (ADR-0057) — once its knowledge exists.
      *
-     * @param list<array{StackProfile, list<string>}> $discoveries
-     * @param array<string, string|null>              $knowledge
+     * @param list<array{StackProfile, list<string>, list<string>}> $discoveries
+     * @param array<string, string|null>                            $knowledge
      */
     private function writeDiscoveryBriefs(DevToolsDirectory $directory, Config $config, array $discoveries, array $knowledge, InspectionReport $report): void
     {
         new Filesystem()->remove(glob($directory->path('pending/discovery.*.brief.xml')) ?: []);
 
-        foreach ($discoveries as [$stack, $limitedTo]) {
+        foreach ($discoveries as [$stack, $limitedTo, $changed]) {
             $knowledgePath = null === $stack->knowledgeKey ? null : $knowledge[$stack->knowledgeKey] ?? null;
 
             if (null !== $stack->knowledgeKey && null === $knowledgePath) {
@@ -869,9 +869,10 @@ final readonly class InspectionPipeline
                 knowledgePath: $knowledgePath,
                 types: array_map(static fn (WorkflowType $type): string => $type->name, new WorkflowTypeRegistry($config->customTypes)->all()),
                 schemaPath: Resources::path('schemas/inspection-model.xsd'),
-                promptPath: Resources::path('prompts/discovery/v1.md'),
+                promptPath: Resources::path('prompts/discovery/v2.md'),
                 limitedTo: $limitedTo,
                 draftPath: DevToolsDirectory::NAME.'/pending/'.DiscoveryBrief::fileName($slug, 'draft.xml'),
+                changed: $changed,
             ));
             self::countBrief($report, $briefPath);
         }

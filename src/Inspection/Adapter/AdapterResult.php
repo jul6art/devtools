@@ -28,6 +28,7 @@ final readonly class AdapterResult
      * @param list<MechanismAttachment>                       $mechanisms          listeners and filters, and the workflows they run inside (ADR-0043)
      * @param \Closure(int): DependencyResolverInterface|null $graph               the files an entry point traverses, for a stack that is not PHP (ADR-0031), given the depth
      * @param TestLocatorInterface|null                       $tests               the tests of such a stack
+     * @param list<string>                                    $changed             within $discovery, the files that declare known entry points and changed since Claude saw them (ADR-0057)
      */
     public function __construct(
         public array $candidates,
@@ -41,6 +42,7 @@ final readonly class AdapterResult
         public array $mechanisms = [],
         public ?\Closure $graph = null,
         public ?TestLocatorInterface $tests = null,
+        public array $changed = [],
     ) {
     }
 }

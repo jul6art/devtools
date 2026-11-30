@@ -878,3 +878,20 @@
   celui de la voie Claude est une phrase, que le glossaire proposait telle quelle comme terme. **Règle :** le titre ne
   sert que s'il a la forme d'un identifiant ; sinon, le nom du point d'entrée
   (`testAScreenIsNamedByItsComponentNotByASentence`, rouge sans le correctif).
+
+### 2026-11-30 — ADR-0057 et ADR-0058 : la redécouverte des fichiers de points d'entrée, un sommaire sans la file locale
+
+- **Une proposition se mesure chez les consommateurs avant d'être codée.** La première règle proposée au décideur pour
+  l'ADR-0058 déduisait « waiting for Claude » de l'index (une page `no-ai` dans un projet où Claude rédige déjà). Le
+  relevé des onze index l'a contredite avant la première ligne de code : un projet fait rédiger une pile sur deux, et la
+  règle aurait mis 195 lignes de bruit dans son sommaire commité. Signalé, redemandé, remplacé. **Règle :** une règle
+  qui change un fichier commité chez les consommateurs se mesure sur leurs fichiers réels avant d'être codée.
+- **Un résultat d'adaptateur recopié champ par champ perd le champ qu'on lui ajoute.** `JavaScriptSources` reconstruit
+  l'`AdapterResult` de la voie Claude pour y mettre la cause du repli : le nouveau `changed` (ADR-0057) disparaissait,
+  et la fixture Express, qui passe par ce repli, demandait les bons fichiers sans les marquer. **Règle :** un champ ajouté
+  à `AdapterResult` se cherche dans chaque `new AdapterResult(` qui recopie un autre résultat
+  (`testAChangedEntryPointFileIsAskedAboutAgainUntilADraftAnswers`, rouge sans la recopie).
+- **Le jeu `lowest` s'exerce sur un clone, pas sur une copie de la copie de travail.** Une copie par `rsync` a donné deux
+  échecs Select2 de `PantherRunnerTest` qu'un clone propre, avec les mêmes dépendances, n'a pas. La cause n'est pas
+  établie : la copie emporte ce que git ignore. **Règle :** `git clone` du dépôt, `git apply --index` du diff, les
+  `drivers/` recopiés, puis `composer update --prefer-lowest --prefer-stable`.

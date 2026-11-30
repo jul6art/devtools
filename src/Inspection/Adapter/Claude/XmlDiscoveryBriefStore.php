@@ -14,6 +14,11 @@ final readonly class XmlDiscoveryBriefStore
 {
     public const string XML_NAMESPACE = 'https://github.com/jul6art/devtools/schema/discovery-brief/1';
 
+    /**
+     * The prompt a brief points to: `resources/prompts/discovery/v2.md` (ADR-0057).
+     */
+    public const string PROMPT_VERSION = 'discovery/2';
+
     private const int SCHEMA_VERSION = 1;
 
     private DomBuilder $dom;
@@ -29,14 +34,14 @@ final readonly class XmlDiscoveryBriefStore
     {
         $xml = $this->dom->document();
         $root = $this->dom->element($xml, 'discovery-brief', ['schema-version' => (string) self::SCHEMA_VERSION, 'stack' => $brief->slug, 'root' => $brief->root]);
-        $this->dom->element($root, 'prompt', ['version' => 'discovery/1', 'path' => $brief->promptPath]);
+        $this->dom->element($root, 'prompt', ['version' => self::PROMPT_VERSION, 'path' => $brief->promptPath]);
         $this->dom->element($root, 'schema', ['path' => $brief->schemaPath]);
 
         if (null !== $brief->knowledgePath) {
             $this->dom->element($root, 'knowledge', ['path' => $brief->knowledgePath]);
         }
 
-        foreach (['source' => $brief->sourceDirectories, 'exclude' => $brief->excludes, 'type' => $brief->types, 'limited-to' => $brief->limitedTo] as $name => $values) {
+        foreach (['source' => $brief->sourceDirectories, 'exclude' => $brief->excludes, 'type' => $brief->types, 'limited-to' => $brief->limitedTo, 'changed' => $brief->changed] as $name => $values) {
             foreach ($values as $value) {
                 $this->dom->element($root, $name, text: $value);
             }
@@ -69,6 +74,7 @@ final readonly class XmlDiscoveryBriefStore
             $this->dom->single($root, 'prompt')->getAttribute('path'),
             $texts('limited-to'),
             $this->dom->single($root, 'draft')->getAttribute('path'),
+            $texts('changed'),
         );
     }
 }
