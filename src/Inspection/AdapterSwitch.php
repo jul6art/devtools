@@ -13,6 +13,7 @@ use Jul6Art\DevTools\Inspection\Model\Workflow;
 use Jul6Art\DevTools\Stack\StackDocument;
 use Jul6Art\DevTools\Stack\StackProfile;
 use Jul6Art\DevTools\Tracking\DevToolsDirectory;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * A stack Claude documented, that a native adapter of this version now reads (ADR-0030): its identifiers may
@@ -53,7 +54,8 @@ final readonly class AdapterSwitch
 
             if ($switch) {
                 if (!$dryRun) {
-                    unlink($discovery);
+                    // What Claude saw goes with what it found (ADR-0057).
+                    new Filesystem()->remove([$discovery, Discovery::seenFile($directory, Discovery::slug($stack))]);
                 }
 
                 $notes[] = \sprintf('%s (%s) switched from the Claude path to the native %s adapter: %s. The pages of the identifiers that went are orphaned (--prune deletes them).', $label, $stack->root, $stack->adapter, $summary);

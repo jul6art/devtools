@@ -22,7 +22,8 @@ use Jul6Art\DevTools\Tracking\DevToolsDirectory;
 
 /**
  * The path for a stack without a native adapter (ADR-0013): Claude discovers its entry points once, DevTools
- * reads that discovery on every later scan — and only asks Claude again about source files nobody has seen.
+ * reads that discovery on every later scan — and only asks Claude again about source files nobody has seen,
+ * and about the files that declare entry points and changed since Claude saw them (ADR-0057).
  */
 final class ClaudeDrivenAdapter implements AdapterInterface
 {
@@ -35,7 +36,8 @@ final class ClaudeDrivenAdapter implements AdapterInterface
     #[\Override]
     public function extract(ProjectRoot $root, StackProfile $stack, Config $config, PhpReferenceExtractor $extractor): AdapterResult
     {
-        $file = Discovery::file(new DevToolsDirectory($root), Discovery::slug($stack));
+        $directory = new DevToolsDirectory($root);
+        $file = Discovery::file($directory, Discovery::slug($stack));
 
         if (!is_file($file)) {
             return new AdapterResult([], workflows: [], discovery: []);
@@ -87,6 +89,32 @@ final class ClaudeDrivenAdapter implements AdapterInterface
             ...array_map(static fn (string $path): FileRef => new FileRef($path, RoleGuesser::guess($path)), $newFiles),
         ];
 
-        return new AdapterResult([], workflows: $workflows, uncovered: $uncovered, discovery: [] === $newFiles ? null : $newFiles);
+        $changed = self::changed($root, $workflows, new XmlSeenFilesStore()->read(Discovery::seenFile($directory, Discovery::slug($stack))));
+        $limited = array_values(array_unique([...$newFiles, ...$changed]));
+        sort($limited, \SORT_STRING);
+
+        return new AdapterResult([], workflows: $workflows, uncovered: $uncovered, discovery: [] === $limited ? null : $limited, changed: $changed);
+    }
+
+    /**
+     * The files that declare an entry point and whose sha256 is not the one Claude saw — every one of them for a
+     * discovery written before fingerprints existed.
+     *
+     * @param list<Workflow>        $workflows the workflows whose entry point still exists
+     * @param array<string, string> $seen      path => sha256
+     *
+     * @return list<string>
+     */
+    private static function changed(ProjectRoot $root, array $workflows, array $seen): array
+    {
+        $changed = [];
+
+        foreach (Discovery::entryPointFiles($workflows) as $path) {
+            if (($seen[$path] ?? null) !== hash_file('sha256', $root->absolute($path))) {
+                $changed[] = $path;
+            }
+        }
+
+        return $changed;
     }
 }

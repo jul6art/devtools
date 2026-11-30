@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<discovery-seen xmlns="https://github.com/jul6art/devtools/schema/discovery-seen/1" schema-version="1" stack="project">
+  <file path="src/app.js" sha256="3b2b9637a42ffa810f2f3ad0e5bdc7e332a012605eba65b35465bf19260927fa"/>
+  <file path="src/routes/orders.js" sha256="4355c77044dd06c6ae19bc71c8f0033a392037ee0048ccb34f289cfe74102b95"/>
+</discovery-seen>

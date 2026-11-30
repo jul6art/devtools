@@ -229,7 +229,7 @@ docs/workflows/    the documentation — what a human opens
 ├── index.xml      every workflow, and where the pages were written
 ├── workflows/     one tracking file (.xml) per workflow
 ├── knowledge/     how the project's stack works
-├── discovery/     what Claude found in a stack without a native adapter
+├── discovery/     what Claude found in a stack without a native adapter, and the files it saw
 ├── graph/         the file → workflows index and the overview diagram
 ├── schemas/       a copy of every XSD, so .devtools/ can be validated without DevTools
 ├── pending/       work area for Claude — ignored by git
@@ -1756,8 +1756,18 @@ XML model a native adapter produces.
 `workflows:apply` does not trust that draft: every file must exist inside the stack's root, identifiers are
 derived again and a collision is refused by name, and every workflow is forced to `medium` confidence with
 `source="claude"` — the menu says so. The accepted result is kept in `.devtools/discovery/<stack>.xml`
-(versioned): later runs read it like an adapter's output, so freshness works as for Symfony. A new file
-nobody covers asks for a discovery **limited to that file**; a change to a covered file does not.
+(versioned): later runs read it like an adapter's output, so freshness works as for Symfony. Beside it,
+`<stack>.seen.xml` keeps the sha256 of each file that declares an entry point, as Claude last read it.
+
+A later run asks for a discovery **limited to the files that need it**:
+
+- a new file nobody covers;
+- a file that declares entry points and changed since Claude read it — a route, a method, a command added
+  to a file the discovery already knows. The brief marks it `changed`, and the question holds on every run
+  until a draft answers it; an empty draft (`<workflows/>`) is the answer when nothing is new.
+
+A change to a file the workflows only traverse (a service, a view) asks nothing. A discovery written before
+DevTools 3.12 has no fingerprints: its first run asks once about every file that declares an entry point.
 
 A monorepo gets one `.devtools/`: each stack is detected apart (a Symfony `api/` through its console, an
 Angular `front/` through Claude), and identifiers stay unique across both.

@@ -71,6 +71,7 @@ final class AdapterSwitchTest extends TestCase
         new XmlStackStore()->write($directory->stackFile(), new StackDocument('acme/laravel-minimal', [self::onTheClaudePath($detected)]));
         mkdir($directory->path('discovery'));
         file_put_contents($directory->path('discovery/project.xml'), self::DISCOVERY);
+        file_put_contents($directory->path('discovery/project.seen.xml'), '<discovery-seen xmlns="https://github.com/jul6art/devtools/schema/discovery-seen/1" schema-version="1" stack="project"/>');
         $pipeline = new InspectionPipeline(new AdapterResolver([new LaravelAdapter(new RecordedArtisanRunner()), new ClaudeDrivenAdapter()]));
 
         $held = $pipeline->run(new InspectionOptions($project, noAi: true));
@@ -84,6 +85,7 @@ final class AdapterSwitchTest extends TestCase
 
         self::assertStringContainsString('laravel (.) switched from the Claude path to the native laravel adapter: 1 identifiers stay, 1 go (route.orders-list), 11 come', implode("\n", $switched->warnings));
         self::assertFileDoesNotExist($directory->path('discovery/project.xml'));
+        self::assertFileDoesNotExist($directory->path('discovery/project.seen.xml'), 'What Claude saw goes with what it found (ADR-0057).');
         self::assertSame('laravel', new XmlStackStore()->read($directory->stackFile())->stacks[0]->adapter);
         self::assertSame(DecisionKind::Orphan, $switched->decision('route.orders-list')?->kind, 'The page of an identifier that went is orphaned, not deleted.');
         self::assertCount(13, $switched->decisions);
