@@ -64,7 +64,7 @@ final class PageRedactionTest extends TestCase
         self::assertSame('.devtools/pending/page.route.order.new.draft.md', $brief->draftPath);
         self::assertFileExists($this->project.'/'.$brief->modelPath);
         self::assertSame('2026-09-16T15:00:00+02:00', $brief->revision->format(\DATE_ATOM));
-        self::assertStringContainsString('waiting for Claude', (string) file_get_contents($this->project.'/docs/workflows/workflows.md'));
+        self::assertStringNotContainsString('waiting for Claude', (string) file_get_contents($this->project.'/docs/workflows/workflows.md'), 'The briefs live in a folder git ignores: the committed menu never lists them (ADR-0058).');
         self::assertSame(['Summary', 'Preconditions', 'Journey', 'Decisions', 'Data', 'Cross-cutting mechanisms', 'Points of attention', 'Change'], $brief->sections, 'The brief carries the closed list of sections, in order.');
         self::assertSame([], $brief->changes, 'Nothing moved: the page has never been written.');
     }

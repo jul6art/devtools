@@ -1,6 +1,6 @@
 # ADR-0011 — Rédaction des pages par Claude Code
 
-- **Statut** : Accepted — 2026-09-16
+- **Statut** : Accepted — 2026-09-16 · § « Menu » remplacé par [ADR-0058](0058-le-menu-ne-dit-que-des-faits-versionnes.md) le 2026-11-30
 - **Décideurs** : jul6art
 - **Specs** : § 4.3 étape 7, § 4.5 (règles), § 4.8 (changelog par workflow), § 7.2 (famille IA), § 11 (coût, non-déterminisme)
 

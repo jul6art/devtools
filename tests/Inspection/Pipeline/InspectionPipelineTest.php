@@ -248,9 +248,8 @@ final class InspectionPipelineTest extends TestCase
         self::assertStringContainsString('(routes/order/README.md)', $routes, 'The menu lists the controller…');
         self::assertStringNotContainsString('(routes/order/new.md)', $routes, '…and not its routes, which the group page lists.');
         self::assertStringContainsString('· 3 routes ·', $routes);
-        // "À vérifier" still links to the page of each workflow: it is about what a workflow needs, not
-        // about how the menu is laid out.
-        self::assertStringContainsString('(routes/order/new.md)', $menu);
+        // "To check" says versioned facts only (ADR-0058): a route Claude has yet to write is not one of them.
+        self::assertStringNotContainsString('waiting for Claude', $menu);
 
         $index = new XmlIndexStore(new WorkflowTypeRegistry())->read($project.'/.devtools/index.xml');
 

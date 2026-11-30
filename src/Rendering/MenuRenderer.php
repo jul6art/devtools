@@ -6,7 +6,6 @@ namespace Jul6Art\DevTools\Rendering;
 
 use Jul6Art\DevTools\Inspection\Model\Confidence;
 use Jul6Art\DevTools\Inspection\Model\FileRef;
-use Jul6Art\DevTools\Inspection\Model\WorkflowId;
 use Jul6Art\DevTools\Inspection\Model\WorkflowType;
 use Jul6Art\DevTools\Link\LinkRole;
 use Jul6Art\DevTools\Link\Links;
@@ -23,7 +22,8 @@ use Jul6Art\DevTools\Tracking\TrackingStatus;
  *
  * A type with no workflow is named in one line at the end rather than given an empty section of its own.
  * "To check" and "Not covered" are always present, at zero too: they are the guard rails that make
- * visible what the analysis did not understand.
+ * visible what the analysis did not understand. Both say versioned facts only: the briefs waiting for Claude
+ * live in a folder git ignores, and a committed menu that listed them changed with the machine (ADR-0058).
  */
 final class MenuRenderer
 {
@@ -34,12 +34,11 @@ final class MenuRenderer
 
     /**
      * @param list<FileRef>         $uncovered
-     * @param list<WorkflowId>      $pendingRedaction workflows with a draft waiting for Claude (ADR-0011)
      * @param list<WorkflowType>    $customTypes
-     * @param array<string, string> $scenarios        scenario => why it needs a look (ADR-0020)
-     * @param Links                 $links            the calls between this project and its neighbours (ADR-0038)
+     * @param array<string, string> $scenarios   scenario => why it needs a look (ADR-0020)
+     * @param Links                 $links       the calls between this project and its neighbours (ADR-0038)
      */
-    public function render(StackDocument $stacks, Index $index, array $uncovered, array $pendingRedaction = [], array $customTypes = [], string $docs = DevToolsDirectory::DEFAULT_DOCS, array $scenarios = [], bool $glossary = false, Links $links = new Links()): string
+    public function render(StackDocument $stacks, Index $index, array $uncovered, array $customTypes = [], string $docs = DevToolsDirectory::DEFAULT_DOCS, array $scenarios = [], bool $glossary = false, Links $links = new Links()): string
     {
         // The menu lives with the pages; everything it links to outside them lives in .devtools/.
         $machinery = static fn (string $path): string => DevToolsDirectory::machineryLink($docs, $path);
@@ -86,7 +85,6 @@ final class MenuRenderer
             $lines = [...$lines, '', \sprintf('No workflow found for: %s.', implode(', ', $empty))];
         }
 
-        $pending = array_map(static fn (WorkflowId $id): string => $id->value, $pendingRedaction);
         $attention = [];
 
         foreach ($index->entries as $entry) {
@@ -98,10 +96,6 @@ final class MenuRenderer
 
             if (TrackingStatus::Orphaned === $entry->status) {
                 $reasons[] = 'orphaned: the entry point is gone';
-            }
-
-            if (\in_array($entry->id->value, $pending, true)) {
-                $reasons[] = 'waiting for Claude';
             }
 
             if ([] !== $reasons) {

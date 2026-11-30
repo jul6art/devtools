@@ -1,6 +1,7 @@
 # ADR-0049 — Le sommaire ment jusqu'à la prochaine inspection
 
-- **Statut** : Accepted — 2026-10-20 · Livré le 2026-10-20 (CI verte sur `216830f`)
+- **Statut** : Accepted — 2026-10-20 · Livré le 2026-10-20 (CI verte sur `216830f`) · la ligne `$pending` du § 2
+  remplacée par [ADR-0058](0058-le-menu-ne-dit-que-des-faits-versionnes.md) le 2026-11-30
 - **Décideurs** : jul6art
 - **Specs** : § 4.7 (menu)
 - **Dépend de** : ADR-0011 (rédaction par Claude), ADR-0008 puis 0043 (rendu du menu) ; ADR-0015 pour

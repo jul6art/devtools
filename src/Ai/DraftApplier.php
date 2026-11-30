@@ -72,6 +72,14 @@ final readonly class DraftApplier
      */
     public function apply(ProjectRoot $root, bool $share = true): ApplyResult
     {
+        $result = $this->applyDrafts($root, $share);
+        $result->waiting = PendingBriefs::in(DevToolsDirectory::documented($root))->count();
+
+        return $result;
+    }
+
+    private function applyDrafts(ProjectRoot $root, bool $share): ApplyResult
+    {
         $result = new ApplyResult();
         $directory = DevToolsDirectory::documented($root);
         $config = new XmlConfigReader()->read($directory->configFile());
