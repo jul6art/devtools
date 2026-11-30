@@ -25,4 +25,10 @@ final class ApplyResult
      * @var list<string> what went wrong without failing the command: a library nobody can write to
      */
     public array $warnings = [];
+
+    /**
+     * How many briefs still wait for Claude once the drafts are applied: said by the console, never by the menu
+     * (ADR-0058).
+     */
+    public int $waiting = 0;
 }

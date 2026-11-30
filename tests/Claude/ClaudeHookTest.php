@@ -81,6 +81,21 @@ final class ClaudeHookTest extends TestCase
         yield 'the start of a session' => ['session-start.json', 'SessionStart', 'session-start.json'];
     }
 
+    /**
+     * ADR-0058: the queue of briefs lives in `.devtools/pending/`, which git ignores, so the menu no longer lists
+     * it — the start of a session does, by kind; with none, it says nothing more.
+     */
+    public function testTheStartOfASessionCountsTheBriefsWaitingForClaudeByKind(): void
+    {
+        self::assertStringNotContainsString('wait for Claude', $this->context('session-start.json', 'SessionStart'));
+
+        foreach (['page.route.order.new', 'page.route.order.show', 'discovery.front', 'glossary'] as $brief) {
+            file_put_contents($this->project.'/.devtools/pending/'.$brief.'.brief.xml', '<brief/>');
+        }
+
+        self::assertStringContainsString("\n⚠ 4 briefs wait for Claude in .devtools/pending/ (1 discovery, 1 glossary, 2 page): write the drafts they ask for, then devtools workflows:apply.\n", $this->context('session-start.json', 'SessionStart'));
+    }
+
     public function testAnEditOfASharedServiceListsItsWorkflowsTheirPagesAndTheirTests(): void
     {
         $context = $this->context('pre-tool-use.edit.json');

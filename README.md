@@ -166,7 +166,7 @@ Usage
 | | `devtools git:install-hooks` | the check on `pre-commit`, the facts refreshed on `post-merge` | `.git/hooks/` |
 | **Documenting it** (once, then on demand) | `devtools workflows:inspect --locale=fr` | documents every workflow and asks Claude for the pages it cannot write | pages, tracking, briefs |
 | | `/devtools-inspect` *(in Claude Code)* | the skill: Claude writes one draft per brief in `.devtools/pending/`, applies them, and loops | drafts |
-| | `devtools workflows:apply` | checks each draft, rebuilds its page, and takes the workflow off the menu's « To check » list | pages, tracking, `workflows.md` |
+| | `devtools workflows:apply` | checks each draft, rebuilds its page and the menu, and says how many briefs still wait | pages, tracking, `workflows.md` |
 | **Before changing a file** | `devtools workflows:impact <file>` | the workflows it reaches, and their pages — with `--linked`, the screens of the front calling them | nothing |
 | **A question about behaviour** | `devtools ask --pages "<question>"` | the pages that answer it, selected without AI; `/devtools-ask` in Claude Code answers from them | nothing |
 | **A front and its API** | `devtools workflows:inspect ../api ../mobile --link` | both inspected, then each front call matched against an API route | `graph/links.xml`, pages, menus |
@@ -763,8 +763,11 @@ reads. On a real project those two tables were 250 of a page's 344 lines.
 ⚠️ **A section DevTools writes is regenerated from the code on every rewrite** — a fact corrected by hand
 there is lost; fix it where it comes from. What Claude wrote survives factual rewrites. `workflows.md`
 lists every workflow by type with its counter, names in one line the types with no workflow at all, then
-two sections that are never hidden: *To check* (stale, orphaned, waiting for Claude) and *Not covered*
-(source files no workflow reaches).
+two sections that are never hidden: *To check* (stale, orphaned, calls no route answers, scenarios to review)
+and *Not covered* (source files no workflow reaches). Both say versioned facts only, so the menu is the same
+byte for byte whichever machine wrote it, with or without `--no-ai`. The briefs waiting for Claude live in
+`.devtools/pending/`, which git ignores: `workflows:inspect` and `workflows:apply` count them, and so does the
+start of a Claude Code session.
 
 ### Decisions — the diagram that answers "why this value?"
 
@@ -1008,7 +1011,7 @@ vendor/bin/devtools claude:uninstall --hooks    # takes back exactly what it add
 | Event | When | What Claude is told |
 | --- | --- | --- |
 | `PreToolUse` | before `Edit`, `Write`, `MultiEdit` | the workflows the file reaches, their pages, a few of their tests — or, for a file no workflow references, one line saying so — and the active [rules](#rules) that apply to it |
-| `SessionStart` | at the start of a session | how many workflows are documented and where, those to check, and the MCP server when it is installed |
+| `SessionStart` | at the start of a session | how many workflows are documented and where, those to check, the briefs waiting for Claude by kind, and the MCP server when it is installed |
 | `Stop` | when Claude is about to end a task | the gate: while it fails, the task is not finished — see [The gate](#the-gate); once it passes, the task is written in the [journal](#retrospective) |
 
 `PreToolUse` and `SessionStart` add to Claude's context and **never block anything**: a tool that writes no file, a file
@@ -1469,8 +1472,8 @@ runs the loop:
    preconditions, a sequence diagram, data, cross-cutting mechanisms, points of attention, and one line for
    the history;
 3. `workflows:apply` checks each draft, rebuilds the page — facts from the code, prose from the draft —
-   records the model and the prompt version in the tracking file, and rewrites `workflows.md` so that the
-   workflow is no longer listed as *waiting for Claude* — from what is on disk, without inspecting again;
+   records the model and the prompt version in the tracking file, rewrites `workflows.md` from what is on
+   disk, without inspecting again, and says how many briefs still wait;
 4. the skill inspects again until no brief is left.
 
 A draft is **refused**, with the rule and the line, when it adds or drops a section, when its journey is not

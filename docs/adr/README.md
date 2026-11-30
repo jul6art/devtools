@@ -76,6 +76,7 @@
 | [0054](0054-garde-de-taille-des-classes.md) | Une classe trop longue se voit là où on écrit le code : une garde PHPStan de taille | MVP+ — Retours d'usage | Accepted | 2026-11-14 |
 | [0055](0055-heure-lue-par-l-horloge.md) | L'heure se lit par l'horloge du core-bundle : une règle PHPStan et une règle Rector | MVP+ — Retours d'usage | Accepted | 2026-11-25 |
 | [0056](0056-application-swift-et-dossiers-construits.md) | Une application Swift est une stack, et chaque langage écarte ce qu'il construit | MVP+ — Retours d'usage | Accepted | 2026-11-29 |
+| [0058](0058-le-menu-ne-dit-que-des-faits-versionnes.md) | Le sommaire ne dit que des faits versionnés | MVP+ — Retours d'usage | Accepted | 2026-11-30 |
 
 ## Les phases, et ce qu'on peut démontrer à la fin de chacune
 
@@ -174,6 +175,7 @@ MVP+
 0006 + 0008 + 0011        ──► 0043
 0041 + 0043               ──► 0044
 0006 + 0043               ──► 0045
+0011 + 0043 + 0049        ──► 0058
 ```
 
 - **Chemin critique du MVP** : 0003 → 0004 → 0005 → 0006 → 0007 → 0009 → 0010 → 0011.

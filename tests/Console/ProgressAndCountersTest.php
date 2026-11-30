@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Jul6Art\DevTools\Tests\Console;
 
+use Jul6Art\DevTools\Ai\ApplyResult;
 use Jul6Art\DevTools\Clock\FrozenClock;
 use Jul6Art\DevTools\Command\WorkflowsInspectCommand;
 use Jul6Art\DevTools\Console\ConsoleProgressReporter;
@@ -134,6 +135,21 @@ final class ProgressAndCountersTest extends TestCase
 
         self::assertSame(self::summary($plain->getDisplay()), self::summary($coloured->getDisplay()), 'Colours go, the text stays.');
         self::assertStringContainsString('✔', self::summary($plain->getDisplay()), 'The symbols stay without colours.');
+    }
+
+    /**
+     * ADR-0058: the menu no longer lists the briefs waiting for Claude; the end of an apply says how many remain.
+     */
+    public function testTheSummaryOfAnApplySaysHowManyBriefsStillWait(): void
+    {
+        $result = new ApplyResult();
+        $result->accepted = ['route.order.new'];
+        $result->waiting = 3;
+        $output = new BufferedOutput();
+
+        new SummaryRenderer()->apply(new SymfonyStyle(new ArrayInput([]), $output), $result, 0.2);
+
+        self::assertStringContainsString('1 drafts applied · 0 refused · 0 sheets deposited · 3 briefs still waiting', $output->fetch());
     }
 
     public function testTheSummaryIsGreenThenYellowThenRed(): void

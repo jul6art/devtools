@@ -73,11 +73,12 @@ final class SummaryRenderer
         $mark = self::mark([] !== $result->refused ? 2 : ([] !== $result->warnings ? 1 : 0));
         $io->newLine();
         $io->writeln(\sprintf(
-            ' %s %s drafts applied · %s refused · %s sheets deposited',
+            ' %s %s drafts applied · %s refused · %s sheets deposited · %s briefs still waiting',
             $mark,
             self::number(\count($result->accepted)),
             self::number(\count($result->refused)),
             self::number(\count($result->deposited)),
+            self::number($result->waiting),
         ));
         $io->writeln(\sprintf(' Duration %s s', number_format($seconds, 1, '.', ',')));
         $io->newLine();

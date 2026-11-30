@@ -19,11 +19,11 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
- * ADR-0049: `workflows:apply` is what makes the briefs disappear, so it rewrites the menu that lists them —
- * from what is already on disk, without analysing anything again.
+ * ADR-0049: `workflows:apply` rewrites the menu from what is already on disk, without analysing anything again.
  *
- * Measured before, on a real project: 951 pages written and applied, `workflows:check` green, and a menu
- * still asking for the 951 to be written until the next inspection.
+ * ADR-0058: the menu never lists the briefs waiting for Claude. They live in `.devtools/pending/`, which git
+ * ignores: a committed menu that listed them changed with the machine and with `--no-ai`. `apply` says how many
+ * still wait instead.
  */
 #[CoversClass(DraftApplier::class)]
 #[CoversClass(MenuRenderer::class)]
@@ -32,10 +32,6 @@ final class MenuAfterApplyTest extends TestCase
     use CopiesFixtureProjects;
 
     private const string DRAFT = __DIR__.'/../Fixtures/drafts/symfony-minimal/page.route.order.new.draft.md';
-
-    private const string WAITING_ROUTE = '[`route.order.new`](routes/order.new.md) — waiting for Claude';
-
-    private const string WAITING_COMMAND = '[`command.app.import-catalog`](commands/app.import-catalog.md) — waiting for Claude';
 
     /**
      * Two workflows are enough: the route whose draft exists, and a command nobody writes.
@@ -49,20 +45,30 @@ final class MenuAfterApplyTest extends TestCase
         $this->project = $this->copyFixtureProject('symfony-minimal');
     }
 
-    public function testAnAppliedDraftLeavesTheListOfWhatIsWaitingAndTheOtherStays(): void
+    public function testTheMenuNeverListsWhatWaitsForClaudeAndEveryRunWritesTheSameOne(): void
     {
         $this->inspect();
-        $before = $this->menu();
-        self::assertStringContainsString(self::WAITING_ROUTE, $before);
-        self::assertStringContainsString(self::WAITING_COMMAND, $before);
+        $written = $this->menu();
+        self::assertFileExists($this->project.'/.devtools/pending/page.route.order.new.brief.xml', 'Briefs wait, or the test would prove nothing.');
+        self::assertStringNotContainsString('waiting for Claude', $written);
 
+        $this->inspect(noAi: true);
+
+        self::assertSame($written, $this->menu(), '--no-ai, as the post-checkout hook runs it, writes the same menu.');
+    }
+
+    public function testApplySaysHowManyBriefsStillWait(): void
+    {
+        $this->inspect();
+        $waiting = \count(glob($this->project.'/.devtools/pending/*.brief.xml') ?: []);
+        self::assertGreaterThan(1, $waiting);
         copy(self::DRAFT, $this->project.'/.devtools/pending/page.route.order.new.draft.md');
-        self::assertSame(['route.order.new'], $this->apply()->accepted);
 
-        $after = $this->menu();
-        self::assertStringNotContainsString(self::WAITING_ROUTE, $after);
-        self::assertStringContainsString(self::WAITING_COMMAND, $after, 'apply does not clear what has not been written.');
-        self::assertStringContainsString('[/orders/new](routes/order.new.md) — `route.order.new`', $after, 'The written workflow is still listed under its type.');
+        $result = $this->apply();
+
+        self::assertSame(['route.order.new'], $result->accepted);
+        self::assertSame($waiting - 1, $result->waiting);
+        self::assertStringContainsString('[/orders/new](routes/order.new.md) — `route.order.new`', $this->menu(), 'The written workflow is still listed under its type.');
     }
 
     public function testTheNotCoveredSectionIsCopiedByteForByte(): void
@@ -118,13 +124,14 @@ final class MenuAfterApplyTest extends TestCase
     {
         $this->inspect();
         $before = $this->menu();
+        // Edited by hand: only a menu rendered again loses the edit.
+        file_put_contents($this->project.'/docs/workflows/workflows.md', "\n<!-- edited by hand -->\n", \FILE_APPEND);
         copy(self::DRAFT, $this->project.'/.devtools/pending/page.route.order.new.draft.md');
         new Filesystem()->remove([$this->project.'/src', $this->project.'/config', $this->project.'/templates', $this->project.'/tests']);
 
         self::assertSame(['route.order.new'], $this->apply()->accepted);
 
-        $after = $this->menu();
-        self::assertSame(str_replace('- ⚠ '.self::WAITING_ROUTE."\n", '', $before), $after, 'The one line of the written workflow is gone; every other byte stays.');
+        self::assertSame($before, $this->menu(), 'Rendered again, from disk: every byte as the inspection wrote it.');
     }
 
     /**
@@ -143,9 +150,9 @@ final class MenuAfterApplyTest extends TestCase
         self::assertSame($applied, $this->menu());
     }
 
-    private function inspect(): void
+    private function inspect(bool $noAi = false): void
     {
-        $report = new InspectionPipeline(new AdapterResolver([new FakeAdapter(self::LEFT_OUT)]), new FrozenClock(new \DateTimeImmutable('2026-09-16T15:00:00+02:00')))->run(new InspectionOptions($this->project));
+        $report = new InspectionPipeline(new AdapterResolver([new FakeAdapter(self::LEFT_OUT)]), new FrozenClock(new \DateTimeImmutable('2026-09-16T15:00:00+02:00')))->run(new InspectionOptions($this->project, noAi: $noAi));
         self::assertSame([], $report->errors, implode("\n", $report->errors));
     }
 
