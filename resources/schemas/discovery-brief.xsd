@@ -33,6 +33,8 @@
                 <xs:element name="exclude" type="t:path" minOccurs="0" maxOccurs="unbounded"/>
                 <xs:element name="type" type="t:nonEmpty" maxOccurs="unbounded"/>
                 <xs:element name="limited-to" type="t:path" minOccurs="0" maxOccurs="unbounded"/>
+                <!-- Among them, the files that already declare entry points and changed since Claude saw them (ADR-0057). -->
+                <xs:element name="changed" type="t:path" minOccurs="0" maxOccurs="unbounded"/>
                 <xs:element name="draft">
                     <xs:complexType>
                         <xs:attribute name="path" type="t:path" use="required"/>

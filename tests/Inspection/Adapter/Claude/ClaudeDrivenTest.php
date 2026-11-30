@@ -13,6 +13,7 @@ use Jul6Art\DevTools\Inspection\Adapter\Claude\ClaudeDrivenAdapter;
 use Jul6Art\DevTools\Inspection\Adapter\Claude\Discovery;
 use Jul6Art\DevTools\Inspection\Adapter\Claude\DiscoveryBrief;
 use Jul6Art\DevTools\Inspection\Adapter\Claude\XmlDiscoveryBriefStore;
+use Jul6Art\DevTools\Inspection\Adapter\Claude\XmlSeenFilesStore;
 use Jul6Art\DevTools\Inspection\Adapter\Express\ExpressAdapter;
 use Jul6Art\DevTools\Inspection\Adapter\Symfony\ConsoleFailed;
 use Jul6Art\DevTools\Inspection\Adapter\Symfony\SymfonyAdapter;
@@ -44,6 +45,7 @@ use Symfony\Component\Filesystem\Filesystem;
 #[CoversClass(DraftApplier::class)]
 #[CoversClass(InspectionPipeline::class)]
 #[CoversClass(Discovery::class)]
+#[CoversClass(XmlSeenFilesStore::class)]
 final class ClaudeDrivenTest extends TestCase
 {
     use CopiesFixtureProjects;
@@ -157,6 +159,101 @@ final class ClaudeDrivenTest extends TestCase
         $this->inspect($project);
 
         self::assertSame(['src/routes/invoices.js'], new XmlDiscoveryBriefStore()->read($project.'/.devtools/pending/discovery.project.brief.xml')->limitedTo);
+    }
+
+    /**
+     * ADR-0057: what Claude saw is versioned — the files that declare an entry point, each with its sha256; a
+     * file the workflows only traverse is not watched.
+     */
+    public function testAnAppliedDiscoveryKeepsTheFingerprintOfEachFileThatDeclaresAnEntryPoint(): void
+    {
+        $project = $this->documentedExpressProject();
+
+        self::assertSame([
+            'src/app.js' => hash_file('sha256', $project.'/src/app.js'),
+            'src/routes/orders.js' => hash_file('sha256', $project.'/src/routes/orders.js'),
+        ], new XmlSeenFilesStore()->read($project.'/.devtools/discovery/project.seen.xml'));
+    }
+
+    /**
+     * ADR-0057: a method added to a file that already declares entry points is no longer invisible. The file is
+     * asked about again, alone, marked changed, on every inspection until a draft answers — an empty one when
+     * nothing is new — and a draft that names the new entry point gives it its workflow.
+     */
+    public function testAChangedEntryPointFileIsAskedAboutAgainUntilADraftAnswers(): void
+    {
+        $project = $this->documentedExpressProject();
+        $repository = GitRepository::initialise($project);
+        $brief = $project.'/.devtools/pending/discovery.project.brief.xml';
+
+        file_put_contents($project.'/src/routes/orders.js', "\nrouter.delete('/:id', (req, res) => res.status(204).end());\n", \FILE_APPEND);
+        $repository->commitAll('a new route in a known router');
+        $this->inspect($project);
+
+        $asked = new XmlDiscoveryBriefStore()->read($brief);
+        self::assertSame(['src/routes/orders.js'], $asked->limitedTo);
+        self::assertSame(['src/routes/orders.js'], $asked->changed);
+        self::assertStringContainsString('version="discovery/2"', (string) file_get_contents($brief));
+        self::assertFileExists($asked->promptPath);
+
+        $this->inspect($project);
+        self::assertSame(['src/routes/orders.js'], new XmlDiscoveryBriefStore()->read($brief)->changed, 'The question holds until a draft answers it.');
+
+        file_put_contents($project.'/.devtools/pending/discovery.project.draft.xml', <<<'XML'
+            <?xml version="1.0" encoding="UTF-8"?>
+            <inspection xmlns="https://github.com/jul6art/devtools/schema/inspection-model/1" schema-version="1" stack="express-4">
+              <workflows/>
+            </inspection>
+            XML);
+        self::assertSame(['discovery.project'], $this->apply($project)->accepted, 'Nothing new is an answer too.');
+        self::assertCount(3, $this->discovered($project)->workflows, 'A limited discovery takes no workflow away.');
+
+        $this->inspect($project);
+        self::assertFileDoesNotExist($brief);
+
+        file_put_contents($project.'/src/routes/orders.js', "\nrouter.put('/:id', (req, res) => res.json({}));\n", \FILE_APPEND);
+        $repository->commitAll('another route');
+        $this->inspect($project);
+        file_put_contents($project.'/.devtools/pending/discovery.project.draft.xml', <<<'XML'
+            <?xml version="1.0" encoding="UTF-8"?>
+            <inspection xmlns="https://github.com/jul6art/devtools/schema/inspection-model/1" schema-version="1" stack="express-4">
+              <workflows>
+                <workflow id="route.put-orders-id" type="routes" confidence="medium" source="claude">
+                  <title>PUT /orders/:id</title>
+                  <main kind="route" name="PUT /orders/:id">
+                    <declared-in path="src/routes/orders.js" role="controller"/>
+                    <attribute name="methods" value="PUT"/>
+                    <attribute name="path" value="/orders/:id"/>
+                  </main>
+                  <files>
+                    <file path="src/routes/orders.js" role="controller"/>
+                  </files>
+                </workflow>
+              </workflows>
+            </inspection>
+            XML);
+        self::assertSame(['discovery.project'], $this->apply($project)->accepted);
+
+        $this->inspect($project, noAi: true);
+
+        self::assertSame(['route.get-health', 'route.get-orders', 'route.post-orders', 'route.put-orders-id'], $this->ids($project));
+        self::assertFileExists($project.'/docs/workflows/routes/put-orders-id.md');
+    }
+
+    /**
+     * ADR-0057: a discovery written before fingerprints existed asks, once, about every file that declares an
+     * entry point — the catch-up of what may have gone unseen.
+     */
+    public function testADiscoveryWithoutFingerprintsAsksOnceAboutEveryEntryPointFile(): void
+    {
+        $project = $this->documentedExpressProject();
+        unlink($project.'/.devtools/discovery/project.seen.xml');
+
+        $this->inspect($project);
+
+        $asked = new XmlDiscoveryBriefStore()->read($project.'/.devtools/pending/discovery.project.brief.xml');
+        self::assertSame(['src/app.js', 'src/routes/orders.js'], $asked->limitedTo);
+        self::assertSame(['src/app.js', 'src/routes/orders.js'], $asked->changed);
     }
 
     public function testAMonorepoDocumentsItsSymfonyAndItsAngularStacksInOneFolder(): void

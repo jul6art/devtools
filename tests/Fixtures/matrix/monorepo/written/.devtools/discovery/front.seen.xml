@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<discovery-seen xmlns="https://github.com/jul6art/devtools/schema/discovery-seen/1" schema-version="1" stack="front">
+  <file path="front/src/app/app.routes.ts" sha256="785c8170ffc6e60a01d655d0c69d2a25d53979f1330d571fb9e0b5bbbae7fb78"/>
+</discovery-seen>

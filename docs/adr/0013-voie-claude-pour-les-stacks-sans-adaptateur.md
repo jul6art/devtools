@@ -1,6 +1,7 @@
 # ADR-0013 — Voie Claude pour les stacks sans adaptateur natif
 
-- **Statut** : Accepted — 2026-09-16
+- **Statut** : Accepted — 2026-09-16 · § « Scans suivants » remplacé, pour les fichiers qui déclarent un point
+  d'entrée, par [ADR-0057](0057-redecouverte-des-fichiers-de-points-d-entree.md) le 2026-11-30
 - **Décideurs** : jul6art
 - **Specs** : § 2 (P1 « indépendant du langage »), § 4.3 étapes 3 et 4, § 4.6.2 étape 4, § 7.1 (`node-express`, `angular-minimal`, `monorepo`), § 11 (stacks exotiques)
 
