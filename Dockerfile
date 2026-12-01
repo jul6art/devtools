@@ -3,9 +3,16 @@
 #
 #     docker run --rm -v "$PWD:/project" ghcr.io/jul6art/devtools:<version> workflows:inspect --no-ai
 #
+# and its MCP server on stdio, since the phar carries the MCP SDK (ADR-0059):
+#
+#     docker run -i --rm -v "$PWD:/project" ghcr.io/jul6art/devtools:<version> mcp:serve
+#
 # The phar is the release's own (devtools.phar, built by the release workflow); built locally:
 #     docker build --build-arg PHAR=build/devtools.phar -t devtools .
 FROM php:8.6-cli-alpine
+
+# The name of the server in the official MCP registry: how the registry knows this image is ours (ADR-0059).
+LABEL io.modelcontextprotocol.server.name="io.github.jul6art/devtools"
 
 ARG PHAR=build/devtools.phar
 

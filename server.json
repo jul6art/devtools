@@ -1,0 +1,43 @@
+{
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "io.github.jul6art/devtools",
+    "title": "DevTools",
+    "description": "Workflow pages of a project, the impact of a change and its stack knowledge, from .devtools/",
+    "repository": {
+        "url": "https://github.com/jul6art/devtools",
+        "source": "github"
+    },
+    "websiteUrl": "https://jul6art.github.io/devtools/",
+    "version": "3.12.0",
+    "packages": [
+        {
+            "registryType": "oci",
+            "identifier": "ghcr.io/jul6art/devtools:3.12.0",
+            "transport": {
+                "type": "stdio"
+            },
+            "runtimeArguments": [
+                {
+                    "type": "named",
+                    "name": "--mount",
+                    "value": "type=bind,src={project_dir},dst=/project",
+                    "description": "The project to serve, mounted where the image works: the directory that holds .devtools/",
+                    "isRequired": true,
+                    "variables": {
+                        "project_dir": {
+                            "description": "Absolute path of the project on the host",
+                            "format": "filepath",
+                            "isRequired": true
+                        }
+                    }
+                }
+            ],
+            "packageArguments": [
+                {
+                    "type": "positional",
+                    "value": "mcp:serve"
+                }
+            ]
+        }
+    ]
+}

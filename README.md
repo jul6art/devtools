@@ -43,7 +43,7 @@ Requirements
 
 - PHP ^8.6
 - Symfony ^7.4 || ^8.0 — the Console component in standalone mode, the framework only for the bridge
-- `mcp/sdk` ^0.9, optional — only for the MCP server, `mcp:serve`
+- `mcp/sdk` ^0.9, optional — only for the MCP server, `mcp:serve`; the phar and the Docker image carry it
 - `symfony/panther` ^2.4 and Chrome, optional — only to replay the scenarios, `scenarios:run`; `ext-gd` to compare
   their screenshots with the baselines
 - Node, and TypeScript in the analysed project, optional — only to read Angular and Express natively
@@ -78,9 +78,9 @@ devtools self-update                                          # later: the lates
 
 `self-update` replaces the phar only once the download matches its published SHA-256 **and** the GitHub
 CLI verified its attestation — without `gh`, it refuses and says how to update by hand. It is the only
-command of DevTools, with `ai:run` (*Writing in CI*), that opens a connection. The commands that need a
-package DevTools only suggests — `mcp:serve`, `scenarios:run` — are absent from the phar and say which
-Composer installation brings them.
+command of DevTools, with `ai:run` (*Writing in CI*), that opens a connection. The phar carries the MCP SDK:
+`mcp:serve` works from it as it does from Composer. `scenarios:run`, which needs Panther and Chrome, is absent
+from it and says which Composer installation brings it.
 
 ### Without PHP — the Docker image
 
@@ -91,7 +91,8 @@ docker run --rm -v "$PWD:/project" ghcr.io/jul6art/devtools:3 workflows:inspect 
 ```
 
 The image runs the release's phar; Node reads an Angular or Express project with the TypeScript of its own
-`node_modules`.
+`node_modules`. It serves the MCP server too (*MCP server*), and is listed in the official MCP registry as
+`io.github.jul6art/devtools`.
 
 ### Inside a Symfony project
 
@@ -1086,13 +1087,27 @@ MCP server
 ----------
 
 The hooks tell Claude what a file reaches; the MCP server lets it ask — one page instead of a directory to
-read. It runs on stdio, launched by Claude Code inside the project, and needs the MCP SDK, which DevTools
-only suggests:
+read. It runs on stdio, launched by Claude Code inside the project, and needs the MCP SDK. The phar and the
+Docker image carry it; a Composer installation only gets it suggested:
 
 ```shell
 composer require --dev mcp/sdk:^0.9
 vendor/bin/devtools claude:install --mcp        # merged into .mcp.json — commit it
 vendor/bin/devtools claude:uninstall --mcp      # takes back exactly what it added
+```
+
+Without PHP, Claude Code launches the image, the project mounted — the entry to put in `.mcp.json`:
+
+```json
+{
+    "mcpServers": {
+        "devtools": {
+            "type": "stdio",
+            "command": "docker",
+            "args": ["run", "-i", "--rm", "-v", "${CLAUDE_PROJECT_DIR:-.}:/project", "ghcr.io/jul6art/devtools:3", "mcp:serve"]
+        }
+    }
+}
 ```
 
 | Tool | Input | Answers |
@@ -1113,8 +1128,11 @@ The entry it writes is `{"type": "stdio", "command": "${CLAUDE_PROJECT_DIR:-.}/v
 installation. The servers the team declared stay untouched, and so does a server named `devtools` DevTools
 did not write, unless `--force`. Claude Code asks each teammate to approve a server of `.mcp.json` once.
 
-⚠️ **Without the SDK, `mcp:serve` does not exist**: asked for anyway, it answers with the line that
-installs it. The SDK is not 1.0 yet — DevTools follows one minor version at a time.
+⚠️ **Without the SDK, `mcp:serve` does not exist** in a Composer installation: asked for anyway, it answers
+with the line that installs it. The SDK is not 1.0 yet — DevTools follows one minor version at a time.
+
+Every release publishes the server to the official MCP registry as `io.github.jul6art/devtools`, with the
+image of that release (`server.json`, ADR-0059).
 
 Scenarios
 ---------

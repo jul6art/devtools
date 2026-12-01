@@ -78,6 +78,7 @@
 | [0056](0056-application-swift-et-dossiers-construits.md) | Une application Swift est une stack, et chaque langage écarte ce qu'il construit | MVP+ — Retours d'usage | Accepted | 2026-11-29 |
 | [0057](0057-redecouverte-des-fichiers-de-points-d-entree.md) | Un fichier de points d'entrée qui change est redemandé à Claude | MVP+ — Retours d'usage | Accepted | 2026-11-30 |
 | [0058](0058-le-menu-ne-dit-que-des-faits-versionnes.md) | Le sommaire ne dit que des faits versionnés | MVP+ — Retours d'usage | Accepted | 2026-11-30 |
+| [0059](0059-le-phar-embarque-le-sdk-mcp.md) | Le phar embarque le SDK MCP, et chaque release s'inscrit au registre officiel | 3 — Généralisation | Accepted | — |
 
 ## Les phases, et ce qu'on peut démontrer à la fin de chacune
 
@@ -178,6 +179,7 @@ MVP+
 0006 + 0043               ──► 0045
 0010 + 0013               ──► 0057
 0011 + 0043 + 0049        ──► 0058
+0018 + 0034               ──► 0059
 ```
 
 - **Chemin critique du MVP** : 0003 → 0004 → 0005 → 0006 → 0007 → 0009 → 0010 → 0011.
