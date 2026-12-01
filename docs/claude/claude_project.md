@@ -292,6 +292,12 @@ périmètre de `.php-cs-fixer.dist.php`, exclusions comprises — `fix tests` a 
 - **v3.12.0 étiquetée le 2026-11-30** (ADR-0057 : un fichier de points d'entrée qui change est redemandé à Claude, ses
   empreintes dans `discovery/<stack>.seen.xml` ; ADR-0058 : le sommaire ne dit que des faits versionnés, la file des
   briefs comptée par `apply` et au début d'une session), après une passe DevTools sur un monorepo de la voie Claude.
+- **v3.13.0 étiquetée le 2026-12-01** (ADR-0059 : le phar, et donc l'image, embarquent le SDK MCP ; l'image porte son nom
+  au registre officiel MCP, `io.github.jul6art/devtools`, où chaque release publie `server.json`). Non portée aux
+  consommateurs, sur décision de jul6art : elle ne change rien à une installation par Composer.
+- ⚠️ **Une release change `server.json` avec le badge du README**, dans le même commit : sa `version` et l'étiquette de
+  l'image de `packages[0].identifier` sont celles du tag. Le job `registry` du workflow de release refuse sinon, après
+  avoir poussé l'image.
 - ⚠️ **`TODO.md` est indexé vide en permanence** : jamais de `git commit` sans avoir vérifié
   `git diff --cached --name-only` — il embarquerait ce fichier (arrivé deux fois le 2026-10-21, dont une
   poussée, réparée par `cc410df`). Le retirer le temps du commit : `git rm --cached -f TODO.md`, puis
