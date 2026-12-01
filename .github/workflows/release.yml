@@ -13,7 +13,11 @@ permissions:
     packages: write
 
 # ADR-0034: every release carries a phar, its SHA-256 and a provenance attestation — which `self-update`
-# verifies before replacing anything — and a Docker image built from that very phar.
+# verifies before replacing anything — and a Docker image built from that very phar. ADR-0059: both serve MCP.
+
+env:
+    # What an MCP client sends first: the phar and the image must answer it as the server `devtools`.
+    MCP_INITIALIZE: '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"release","version":"1"}}}'
 
 jobs:
     phar:
@@ -29,8 +33,13 @@ jobs:
                   coverage: none
                   tools: composer:v2, box
 
-            - name: Production dependencies
-              run: COMPOSER_ROOT_VERSION="${GITHUB_REF_NAME#v}" composer install --no-dev --no-interaction --no-progress
+            # ADR-0059: the phar carries the MCP SDK, which a Composer installation only gets suggested — moved here,
+            # in the build's checkout, from require-dev to require at the same constraint.
+            - name: Production dependencies, the MCP SDK included
+              run: |
+                  jq '.require["mcp/sdk"] = ."require-dev"["mcp/sdk"] | del(."require-dev"["mcp/sdk"])' composer.json > composer.phar.json
+                  mv composer.phar.json composer.json
+                  COMPOSER_ROOT_VERSION="${GITHUB_REF_NAME#v}" composer install --no-dev --no-interaction --no-progress
 
             - name: Build the phar
               run: box compile --no-interaction
@@ -39,7 +48,9 @@ jobs:
               run: (cd build && sha256sum devtools.phar > devtools.phar.sha256)
 
             - name: Check the phar
-              run: php build/devtools.phar --version | grep "${GITHUB_REF_NAME#v}"
+              run: |
+                  php build/devtools.phar --version | grep "${GITHUB_REF_NAME#v}"
+                  printf '%s\n' "$MCP_INITIALIZE" | php build/devtools.phar mcp:serve | grep '"serverInfo":{"name":"devtools"'
 
             - uses: actions/attest-build-provenance@v2
               with:
@@ -78,5 +89,49 @@ jobs:
                   version="${GITHUB_REF_NAME#v}"
                   docker build --tag "ghcr.io/jul6art/devtools:${version}" --tag ghcr.io/jul6art/devtools:latest .
                   docker run --rm "ghcr.io/jul6art/devtools:${version}" --version | grep "${version}"
+                  docker image inspect --format '{{ index .Config.Labels "io.modelcontextprotocol.server.name" }}' "ghcr.io/jul6art/devtools:${version}" | grep -x 'io.github.jul6art/devtools'
+                  printf '%s\n' "$MCP_INITIALIZE" | docker run -i --rm "ghcr.io/jul6art/devtools:${version}" mcp:serve | grep '"serverInfo":{"name":"devtools"'
                   docker push "ghcr.io/jul6art/devtools:${version}"
                   docker push ghcr.io/jul6art/devtools:latest
+
+    # ADR-0059: the release's server.json, published to the official MCP registry once its image is pushed — the
+    # registry checks the image's io.modelcontextprotocol.server.name label. GitHub's OIDC token proves the
+    # io.github.jul6art namespace: no secret.
+    registry:
+        name: MCP registry
+        needs: image
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            id-token: write
+        env:
+            # Raised by hand, on purpose, never to `releases/latest`; its Sigstore bundle is verified before use.
+            MCP_PUBLISHER_VERSION: v1.8.9
+        steps:
+            - uses: actions/checkout@v4
+
+            # server.json changes in the release commit, as the README badge does.
+            - name: server.json describes this release
+              run: |
+                  version="${GITHUB_REF_NAME#v}"
+                  jq -e --arg v "$version" '.version == $v and .packages[0].identifier == "ghcr.io/jul6art/devtools:" + $v' server.json
+
+            - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+            - name: mcp-publisher, its signature verified
+              run: |
+                  set -euo pipefail
+                  archive=mcp-publisher_linux_amd64.tar.gz
+                  base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+                  curl --fail --location --silent --show-error --output "$archive" "$base/$archive"
+                  curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base/$archive.sigstore.json"
+                  cosign verify-blob --bundle "$archive.sigstore.json" \
+                      --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+                      --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+                      "$archive"
+                  tar xzf "$archive" mcp-publisher
+
+            - name: Publish
+              run: |
+                  ./mcp-publisher login github-oidc
+                  ./mcp-publisher publish
