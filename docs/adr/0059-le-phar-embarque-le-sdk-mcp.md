@@ -1,7 +1,7 @@
 # ADR-0059 — Le phar embarque le SDK MCP, et chaque release s'inscrit au registre officiel
 
 - **Statut** : Accepted — 2026-12-01 (décidé par jul6art : « Le phar embarque le SDK », parmi trois choix — le phar
-  et l'image, l'image seule, ou renoncer au registre)
+  et l'image, l'image seule, ou renoncer au registre) · Livré le 2026-12-01 (v3.13.0)
 - **Décideurs** : jul6art
 - **Specs** : § 3 (serveur MCP), § 12 question 5 (distribution)
 - **Remplace** : dans l'ADR-0034 § « Phar », la ligne « Commandes qui exigent un paquet optionnel (MCP, Panther) :
@@ -77,9 +77,10 @@ sous les 20 Mo et l'image sous les 250 Mo de l'ADR-0034. Aucune commande autre q
 - [x] L'image porte l'étiquette `io.modelcontextprotocol.server.name` et répond à `initialize`
       (`testTheImageServesMcpUnderItsNameInTheRegistry`) ; 230 Mo mesurés le 2026-12-01, sous les 250 Mo.
 - [x] Le dépôt ne change pas pour Composer : `mcp/sdk` reste en `require-dev` et `suggest`.
-- [ ] `server.json` est valide pour le schéma du registre (vérifié le 2026-12-01 contre
-      `schemas/2025-12-11/server.schema.json`) ; le workflow de release refuse une version ou une image qui ne sont pas
-      celles du tag.
+- [x] `server.json` est valide pour le schéma du registre (vérifié le 2026-12-01 contre
+      `schemas/2025-12-11/server.schema.json`, puis accepté par le registre) ; le job `registry` compare sa version et son
+      image au tag avant de publier (garde jouée sur la v3.13.0).
 - [x] README à jour : phar, image, serveur MCP.
-- [ ] La v3.13.0 est construite par le workflow de release et sa fiche publiée sur `registry.modelcontextprotocol.io`.
+- [x] La v3.13.0 est construite par le workflow de release (run 46707874769 : phar de 3,3 Mo, image, fiche) et
+      publiée sur `registry.modelcontextprotocol.io` : `io.github.jul6art/devtools` 3.13.0, `active`, la plus récente.
 - [x] `composer qa` vert, Box compris (1 244 tests, aucun sauté).
