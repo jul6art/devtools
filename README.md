@@ -9,6 +9,7 @@ Workflow cartography and feedback loop for projects built with Claude Code
     <a href="https://opensource.org/licenses/MIT" target="_blank"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License"></a>
     <img src="https://img.shields.io/static/v1?label=stable&message=v3.13.0&color=0ea5e9" alt="Version">
     <a href="https://glama.ai/mcp/servers/jul6art/devtools" target="_blank"><img src="https://glama.ai/mcp/servers/jul6art/devtools/badges/score.svg" alt="MCP server on Glama"></a>
+    <a href="https://mcpservers.org/servers/jul6art/devtools" target="_blank"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org"></a>
 </p>
 
 **DevTools** gives a project a `.devtools/` folder — versioned next to `.git` — in which Claude Code
