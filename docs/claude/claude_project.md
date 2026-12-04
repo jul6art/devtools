@@ -295,6 +295,9 @@ périmètre de `.php-cs-fixer.dist.php`, exclusions comprises — `fix tests` a 
 - **v3.13.0 étiquetée le 2026-12-01** (ADR-0059 : le phar, et donc l'image, embarquent le SDK MCP ; l'image porte son nom
   au registre officiel MCP, `io.github.jul6art/devtools`, où chaque release publie `server.json`). Non portée aux
   consommateurs, sur décision de jul6art : elle ne change rien à une installation par Composer.
+- **v3.13.1 étiquetée le 2026-12-04** : `workflows:check` ne compte plus une version de paquet qu'à la règle de la
+  fraîcheur, sa majeure (amendement de l'ADR-0046) — une version mineure laissait la gate rouge jusqu'à un `--force`.
+  Portée à chaque consommateur.
 - ⚠️ **Une release change `server.json` avec le badge du README**, dans le même commit : sa `version` et l'étiquette de
   l'image de `packages[0].identifier` sont celles du tag. Le job `registry` du workflow de release refuse sinon, après
   avoir poussé l'image.
