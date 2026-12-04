@@ -283,6 +283,23 @@ final class FreshnessTest extends TestCase
         self::assertEquals([Reason::packageMajor('symfony/form', '8.1.7', '9.0.0')], $report->decision('route.order.new')?->reasons);
     }
 
+    /**
+     * The gate says what the freshness rewrites: after a minor release, nothing. They used to judge apart — the page
+     * kept, its tracking file with it, and `workflows:check` failing on the version until a `--force`.
+     */
+    public function testAMinorVersionOfAPackageKeepsThePagesAndMovesNoFact(): void
+    {
+        GitRepository::initialise($this->project);
+        $this->inspect();
+
+        $this->replace('composer.lock', "\"name\": \"symfony/form\",\n            \"version\": \"v8.1.7\"", "\"name\": \"symfony/form\",\n            \"version\": \"v8.4.2\"");
+        $report = $this->inspect();
+
+        self::assertSame([], $this->rewritten($report));
+        self::assertSame([], $report->changes);
+        self::assertSame([], $this->inspect()->changes, 'Still none at the next inspection: the gate passes.');
+    }
+
     public function testAManualWorkflowIsNeverRewrittenButItsTrackingIsUpdated(): void
     {
         GitRepository::initialise($this->project);

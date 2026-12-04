@@ -149,3 +149,17 @@ workflows, 731 fichiers), l'inspection mesure 5 s et le diff n'ajoute ni entrée
 
 ADR-0003 (modèle), ADR-0004 (suivi XML), ADR-0009 (pipeline), ADR-0010 (fraîcheur), ADR-0043
 (décisions et mécanismes dans le modèle).
+
+## Amendement du 2026-12-04 — un paquet, selon la règle de la fraîcheur
+
+Trouvé dans un projet de l'écosystème (devinthehood) : un paquet monté d'une version **mineure**
+(`@jul6art/web-kit` 1.2.0 → 1.3.0) faisait échouer `workflows:check` sur treize workflows, et `workflows:inspect`
+ne les réécrivait pas — la fraîcheur garde une page qu'une version mineure ne change pas (ADR-0010 § 5), donc son
+suivi aussi, qui gardait l'ancienne version. Seul `--force` sortait de là. Il en allait de même d'un paquet apparu
+ou disparu sans qu'un fichier du workflow change.
+
+Le diff juge désormais un paquet **par la règle de la fraîcheur, et par elle seule** (`PackageRef::majorChanges`,
+que les deux appellent) : un paquet n'est un fait changé que si sa version **majeure** bouge — une version sans
+numéro (`dev-main`) se compare telle qu'elle s'écrit. Une version mineure ou corrective, un paquet qui arrive ou qui
+part, ne sont plus des faits : la page et son suivi restent, et la gate se tait. La ligne `package` du tableau du
+§ 2 se lit donc « la version **majeure**, pour un paquet ».

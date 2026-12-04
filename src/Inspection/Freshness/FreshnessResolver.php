@@ -106,27 +106,6 @@ final readonly class FreshnessResolver
      */
     private function majorChanges(array $before, array $after): array
     {
-        $versions = [];
-
-        foreach ($before as $package) {
-            $versions[$package->name] = $package->version;
-        }
-
-        $reasons = [];
-
-        foreach ($after as $package) {
-            $from = $versions[$package->name] ?? null;
-
-            if (null !== $from && self::major($from) !== self::major($package->version)) {
-                $reasons[] = Reason::packageMajor($package->name, $from, $package->version);
-            }
-        }
-
-        return $reasons;
-    }
-
-    private static function major(string $version): string
-    {
-        return 1 === preg_match('/(\d+)/', $version, $matches) ? $matches[1] : $version;
+        return array_map(static fn (array $change): Reason => Reason::packageMajor($change[0]->name, $change[0]->version, $change[1]->version), PackageRef::majorChanges($before, $after));
     }
 }

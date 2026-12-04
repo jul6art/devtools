@@ -269,39 +269,12 @@ final readonly class WorkflowDiffer
      */
     private static function packages(array $before, array $after): array
     {
-        $old = [];
-
-        foreach ($before as $package) {
-            $old[$package->name] = $package->version;
-        }
-
-        $changes = [];
-        $seen = [];
-
-        foreach ($after as $package) {
-            $seen[$package->name] = true;
-            $was = $old[$package->name] ?? null;
-
-            if ($was === $package->version) {
-                continue;
-            }
-
-            $changes[] = new WorkflowChange(
-                null === $was ? ChangeNature::Added : ChangeNature::Modified,
-                ChangeSubject::Package,
-                $package->name,
-                $was,
-                $package->version,
-            );
-        }
-
-        foreach ($old as $name => $version) {
-            if (!isset($seen[$name])) {
-                $changes[] = new WorkflowChange(ChangeNature::Removed, ChangeSubject::Package, $name, $version);
-            }
-        }
-
-        return $changes;
+        // ⚠️ The freshness's rule, not a comparison of its own: a minor release, or a package that comes or goes, keeps
+        // the page and its tracking file — a gate that reported it would fail until a `--force` (PackageRef::majorChanges).
+        return array_map(
+            static fn (array $change): WorkflowChange => new WorkflowChange(ChangeNature::Modified, ChangeSubject::Package, $change[1]->name, $change[0]->version, $change[1]->version),
+            PackageRef::majorChanges($before, $after),
+        );
     }
 
     /**
