@@ -215,8 +215,24 @@ final class WorkflowDifferTest extends TestCase
 
         self::assertSame([
             'removed mechanism listener:App\EventListener\LocaleListener@kernel.request',
-            'removed package symfony/mailer: 7.4.0 → —',
-        ], self::diff($before, $after), 'A package that did not move is not reported.');
+        ], self::diff($before, $after), 'A package that went away is no fact: the freshness keeps the page (ADR-0010 § 5).');
+    }
+
+    /**
+     * The freshness's rule for a package (ADR-0010 § 5), and none of its own: a minor or a patch release, a package
+     * that comes or goes, keeps the page and its tracking file — the gate reporting it would fail until a `--force`.
+     */
+    public function testOnlyAMajorVersionOfAPackageIsAFact(): void
+    {
+        $before = self::tracking(packages: [new PackageRef('symfony/form', '7.4.3'), new PackageRef('acme/tools', 'dev-main'), new PackageRef('symfony/mailer', '7.4.0')]);
+        $after = self::workflow(packages: [new PackageRef('symfony/form', '7.9.1'), new PackageRef('acme/tools', 'dev-main'), new PackageRef('@jul6art/web-kit', '1.3.0')]);
+
+        self::assertSame([], self::diff($before, $after));
+        self::assertSame(
+            ['modified package acme/tools: dev-main → dev-next'],
+            self::diff($before, self::workflow(packages: [new PackageRef('acme/tools', 'dev-next')])),
+            'A version without a number is compared as it is written.',
+        );
     }
 
     /**

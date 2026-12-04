@@ -895,3 +895,10 @@
   échecs Select2 de `PantherRunnerTest` qu'un clone propre, avec les mêmes dépendances, n'a pas. La cause n'est pas
   établie : la copie emporte ce que git ignore. **Règle :** `git clone` du dépôt, `git apply --index` du diff, les
   `drivers/` recopiés, puis `composer update --prefer-lowest --prefer-stable`.
+- **2026-12-04 — La gate et la fraîcheur jugeaient un paquet chacune à sa façon.** `workflows:check` (le diff de
+  l'ADR-0046) comptait toute version de paquet qui change ; `workflows:inspect` (la fraîcheur, ADR-0010 § 5) ne réécrit
+  que sur une version majeure, et un `keep` garde le suivi tel quel. Une version mineure laissait donc un écart que rien
+  ne refermait : la gate rouge jusqu'à un `--force` (13 workflows de devinthehood, `@jul6art/web-kit` 1.2.0 → 1.3.0).
+  **Règle :** un fait que la gate compare et que la fraîcheur décide s'écrit **une fois**, appelé des deux côtés
+  (`PackageRef::majorChanges`) ; le test qui le prouve passe par deux inspections de suite et vérifie que la seconde ne
+  rapporte aucun changement (`testAMinorVersionOfAPackageKeepsThePagesAndMovesNoFact`).
