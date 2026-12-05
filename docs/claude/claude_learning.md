@@ -902,3 +902,10 @@
   **Règle :** un fait que la gate compare et que la fraîcheur décide s'écrit **une fois**, appelé des deux côtés
   (`PackageRef::majorChanges`) ; le test qui le prouve passe par deux inspections de suite et vérifie que la seconde ne
   rapporte aucun changement (`testAMinorVersionOfAPackageKeepsThePagesAndMovesNoFact`).
+- **2026-12-05 — Un plafond posé AVANT le classement laisse l'ordre de lecture choisir.** `WorkflowBuilder::decisionsOf()`
+  cessait de lire les fichiers d'un workflow à cinquante points, puis gardait les huit champs les plus riches de ce qu'il
+  avait lu. Deux lignes de plus dans une entité de cegeta (`Item::announceReward()`) ont fait atteindre la borne un
+  fichier plus tôt : `Organization.php` n'était plus lu, et trois de ses champs ont quitté `command.app.timeline.purge`
+  — des « faits changés » sur un code qui n'avait pas bougé. **Règle :** une borne qui garde « les meilleurs »
+  s'applique à ce qu'on GARDE, après le classement, jamais à ce qu'on LIT ; le test le prouve en lisant un fichier riche
+  après un fichier de cinquante points (`testAFileReadLateStillCompetesForTheEightFields`, rouge avec l'arrêt anticipé).

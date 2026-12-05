@@ -19,6 +19,7 @@ use Jul6Art\DevTools\Inspection\Model\InvalidModel;
 use Jul6Art\DevTools\Inspection\Model\Workflow;
 use Jul6Art\DevTools\Project\ProjectRoot;
 use Jul6Art\DevTools\Stack\StackDetector;
+use Jul6Art\DevTools\Tests\Support\CopiesFixtureProjects;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -28,6 +29,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(CoverageCalculator::class)]
 final class WorkflowBuilderTest extends TestCase
 {
+    use CopiesFixtureProjects;
+
     public function testTwoRoutesToTheSameMethodFormOneWorkflow(): void
     {
         $health = $this->workflow($this->build(), 'route.health');
@@ -53,6 +56,36 @@ final class WorkflowBuilderTest extends TestCase
         self::assertLessThanOrEqual(DecisionExtractor::MAX_TARGETS, \count($targets));
         self::assertContains('App\\Entity\\Order::status', $targets, 'The field with the most branches is kept.');
         self::assertSame($targets, array_values(array_unique(array_map(static fn (DecisionPoint $decision): string => $decision->target, $this->workflow($this->build(), 'route.order.new')->decisions))), 'Two builds keep the same fields.');
+    }
+
+    /**
+     * The eight fields are the richest of EVERY file the workflow reads, not of the first ones. The builder
+     * stopped reading at fifty points, before ranking: a file of fifty plain decisions read first pushed out
+     * the richest field of the next one, and adding two lines to an unrelated entity changed the decisions of
+     * workflows that never touched it.
+     */
+    public function testAFileReadLateStillCompetesForTheEightFields(): void
+    {
+        $copy = $this->copyFixtureProject('symfony-minimal');
+        $branches = '';
+
+        for ($i = 0; $i < 25; ++$i) {
+            $branches .= \sprintf("        \$entry->field%1\$d = \$flag ? 'yes%1\$d' : 'no%1\$d';\n", $i);
+        }
+
+        file_put_contents($copy.'/src/Service/Bookkeeping.php', "<?php\n\nnamespace App\\Service;\n\nuse App\\Entity\\Ledger;\n\nfinal class Bookkeeping\n{\n    public function record(Ledger \$entry, bool \$flag): void\n    {\n".$branches."    }\n}\n");
+        $controller = $copy.'/src/Controller/OrderController.php';
+        $source = (string) file_get_contents($controller);
+        $source = str_replace('use App\\Service\\OrderPricing;', "use App\\Service\\Bookkeeping;\nuse App\\Service\\OrderPricing;", $source);
+        $source = str_replace('public function new(Request $request, OrderPricing $pricing): Response', 'public function new(Request $request, OrderPricing $pricing, Bookkeeping $books): Response', $source);
+        file_put_contents($controller, $source);
+
+        $build = new WorkflowBuilder(new Config())->build(GraphFixture::root($copy), GraphFixture::stack($copy), GraphFixture::candidates(), ['templates']);
+        $targets = array_values(array_unique(array_map(static fn (DecisionPoint $decision): string => $decision->target, $this->workflow($build, 'route.order.new')->decisions)));
+
+        self::assertContains('App\\Service\\Bookkeeping', array_map(static fn (FileRef $file): string => str_replace(['src/', '.php', '/'], ['App\\', '', '\\'], $file->path), $this->workflow($build, 'route.order.new')->files), 'The premise: the workflow reads the noisy file.');
+        self::assertContains('App\\Entity\\Order::status', $targets, 'The field with the most branches is kept, whatever the files read before it.');
+        self::assertCount(DecisionExtractor::MAX_TARGETS, $targets);
     }
 
     public function testADeclaredGroupAttachesASatellite(): void

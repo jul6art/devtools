@@ -137,6 +137,11 @@ final readonly class WorkflowBuilder
      * Where this workflow decides a field's value: the entry point's own methods, then every file it
      * traverses that is neither configuration nor a test — those declare, they do not decide.
      *
+     * Every file is read before the richest fields are chosen, and the bound of fifty points applies to what
+     * is kept, never to what is read: stopping at fifty points first let the files read early decide which
+     * fields survived, so two lines added to an unrelated entity moved the decisions of other workflows.
+     * Each file is read once for the whole scan ({@see DecisionExtractor} keeps what it found).
+     *
      * @param non-empty-list<EntryPointCandidate> $group
      * @param list<FileRef>                       $files
      *
@@ -160,10 +165,6 @@ final readonly class WorkflowBuilder
 
             foreach ($extractor->extract($root->absolute($file), $file, array_values(array_unique($scoped[$file->path] ?? []))) as $point) {
                 $points[$point->sortKey()] ??= $point;
-            }
-
-            if (\count($points) >= DecisionExtractor::MAX_POINTS) {
-                break;
             }
         }
 
