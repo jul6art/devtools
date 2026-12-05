@@ -298,6 +298,9 @@ périmètre de `.php-cs-fixer.dist.php`, exclusions comprises — `fix tests` a 
 - **v3.13.1 étiquetée le 2026-12-04** : `workflows:check` ne compte plus une version de paquet qu'à la règle de la
   fraîcheur, sa majeure (amendement de l'ADR-0046) — une version mineure laissait la gate rouge jusqu'à un `--force`.
   Portée à chaque consommateur.
+- **v3.13.2 étiquetée le 2026-12-05** : les huit champs décidés d'un workflow sont les plus riches de TOUS les fichiers qu'il
+  lit — la lecture ne s'arrête plus à cinquante points avant le classement (une ligne ajoutée à une entité de cegeta
+  retirait des décisions d'une autre entité). Portée à chaque consommateur ; release GitHub construite le jour même.
 - ⚠️ **Une release change `server.json` avec le badge du README**, dans le même commit : sa `version` et l'étiquette de
   l'image de `packages[0].identifier` sont celles du tag. Le job `registry` du workflow de release refuse sinon, après
   avoir poussé l'image.
