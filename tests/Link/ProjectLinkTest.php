@@ -248,7 +248,7 @@ final class ProjectLinkTest extends TestCase
         foreach ([$api, $mobile] as $project) {
             $calls = new XmlLinksStore()->read($project.'/.devtools/graph/links.xml')->projects[0]->calls;
 
-            self::assertSame(['integration.item-service'], array_values(array_unique(array_map(static fn (Call $call): string => $call->client, $calls))), 'The sign-in\'s service is outside src/app/items.');
+            self::assertSame(['integration.item-service'], array_values(array_unique(array_map(static fn (Call $call): string => $call->client, $calls))), "The sign-in's service is outside src/app/items.");
             self::assertSame([], array_values(array_filter($calls, static fn (Call $call): bool => $call->isOrphan())));
         }
     }

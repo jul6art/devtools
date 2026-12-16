@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
+use Rector\CodingStyle\Rector\String_\UseClassKeywordForClassNameResolutionRector;
 use Rector\Config\RectorConfig;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
@@ -22,7 +22,8 @@ return RectorConfig::configure()
         codeQuality: true,
         typeDeclarations: true,
         privatization: true,
-        earlyReturn: true,
+        // codingStyle: since Rector 2.9, earlyReturn is deprecated and its rules live in codeQuality and codingStyle.
+        codingStyle: true,
         doctrineCodeQuality: true,
         symfonyCodeQuality: true,
     )
@@ -44,8 +45,11 @@ return RectorConfig::configure()
             __DIR__.'/src/Inspection',
             __DIR__.'/tests',
         ],
-        // Pure helpers are deliberately static: it documents that they touch no state.
-        LocallyCalledStaticMethodToNonStaticRector::class,
+        // Its twin of codingStyle (Rector 2.9), for the class names concatenated into a string: same data, same paths.
+        UseClassKeywordForClassNameResolutionRector::class => [
+            __DIR__.'/src/Inspection',
+            __DIR__.'/tests',
+        ],
         // Doctrine entities keep their mapped properties out of the constructor, so
         // the test fixtures stay representative of real consumer code.
         ClassPropertyAssignToConstructorPromotionRector::class => [

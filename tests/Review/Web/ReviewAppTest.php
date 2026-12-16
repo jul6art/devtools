@@ -88,7 +88,7 @@ final class ReviewAppTest extends TestCase
 
         foreach (['/assets/review.css' => 'text/css; charset=utf-8', '/assets/review.js' => 'text/javascript; charset=utf-8'] as $asset => $type) {
             $response = $this->app()->handle(new ReviewRequest('GET', $asset));
-            self::assertSame(200, $response->status, 'The page\'s own files, without the token.');
+            self::assertSame(200, $response->status, "The page's own files, without the token.");
             self::assertSame($type, $response->headers['Content-Type']);
         }
 

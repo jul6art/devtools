@@ -196,7 +196,7 @@ final class StackDetectorTest extends TestCase
         $stack = $document->stacks[0];
 
         self::assertSame(['swift', 'swiftpm', 'swift'], [$stack->language, $stack->packageManager, $stack->knowledgeKey]);
-        self::assertNull($stack->version, 'A version is a framework\'s: the tools version is not kept.');
+        self::assertNull($stack->version, "A version is a framework's: the tools version is not kept.");
         self::assertSame(['Sources'], $stack->sourceDirs);
         self::assertSame([], $stack->testDirs);
         self::assertSame('Lyrics', $document->projectName);
@@ -253,7 +253,7 @@ final class StackDetectorTest extends TestCase
         self::assertContains('.build', $app->excludedDirs);
         self::assertContains('DerivedData', $app->excludedDirs);
         foreach ($stacks as $stack) {
-            self::assertContains('docs', $stack->excludedDirs, 'The project\'s own exclusions still apply.');
+            self::assertContains('docs', $stack->excludedDirs, "The project's own exclusions still apply.");
         }
         self::assertNotContains('target', $this->onlyStack('symfony-minimal')->excludedDirs);
     }

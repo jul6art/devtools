@@ -204,7 +204,8 @@ final readonly class InspectionPipeline
         }
 
         [$vcs, $candidates] = $this->changes($directory->root, $previous, $options, $directory->docs);
-        $report->decisions = $decisions = new FreshnessResolver($this->hasher)->resolve($directory->root, $workflows, $previous, $candidates, $options->force, $options->forceAll);
+        $report->decisions = new FreshnessResolver($this->hasher)->resolve($directory->root, $workflows, $previous, $candidates, $options->force, $options->forceAll);
+        $decisions = $report->decisions;
 
         foreach (array_diff($options->force, array_map(static fn (Workflow $workflow): string => $workflow->id->value, $workflows)) as $unknown) {
             $report->warnings[] = \sprintf('--force=%s names no workflow of this project; nothing was forced for it.', $unknown);

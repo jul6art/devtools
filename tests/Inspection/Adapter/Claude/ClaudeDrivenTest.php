@@ -284,7 +284,7 @@ final class ClaudeDrivenTest extends TestCase
             XML);
         $valid = (string) file_get_contents($project.'/.devtools/pending/discovery.front.draft.xml');
         file_put_contents($project.'/.devtools/pending/discovery.front.draft.xml', str_replace('<file path="front/src/app/item-list.component.ts" role="component"/>', '<file path="api/src/Controller/ItemController.php" role="controller"/>', $valid));
-        self::assertStringContainsString('api/src/Controller/ItemController.php is outside the stack root "front"', implode("\n", $this->apply($project)->refused['discovery.front'] ?? []), 'A stack\'s discovery cannot claim a file of another stack.');
+        self::assertStringContainsString('api/src/Controller/ItemController.php is outside the stack root "front"', implode("\n", $this->apply($project)->refused['discovery.front'] ?? []), "A stack's discovery cannot claim a file of another stack.");
 
         file_put_contents($project.'/.devtools/pending/discovery.front.draft.xml', $valid);
         self::assertSame(['discovery.front'], $this->apply($project)->accepted);

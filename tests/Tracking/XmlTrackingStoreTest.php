@@ -288,7 +288,7 @@ final class XmlTrackingStoreTest extends TestCase
         self::assertTrue(TrackingFixtures::orderNew(TrackingStatus::Stale)->status->needsAttention());
         self::assertTrue(TrackingFixtures::orderNew(TrackingStatus::Orphaned)->status->needsAttention());
         self::assertFalse(TrackingFixtures::orderNew()->status->needsAttention());
-        self::assertFalse(TrackingFixtures::orderNew(TrackingStatus::Manual)->status->needsAttention(), 'A manual page is the team\'s: nothing to check.');
+        self::assertFalse(TrackingFixtures::orderNew(TrackingStatus::Manual)->status->needsAttention(), "A manual page is the team's: nothing to check.");
     }
 
     /**

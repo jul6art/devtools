@@ -45,7 +45,7 @@ final class ApiPlatformOperationsTest extends TestCase
             'route.api.loans.id.get',
             'route.api.loans.post',
             'route.loan.return',
-        ], $this->ids($result), 'Neither the vendor\'s resource (errors), nor an operation that is not exposed, nor the entrypoint are routes of the project.');
+        ], $this->ids($result), "Neither the vendor's resource (errors), nor an operation that is not exposed, nor the entrypoint are routes of the project.");
     }
 
     public function testAnOperationIsDeclaredByItsResourceAndSaysWhatRunsIt(): void
@@ -76,7 +76,7 @@ final class ApiPlatformOperationsTest extends TestCase
         self::assertSame(
             ['methods' => 'DELETE', 'path' => '/api/items/{id}.{_format}', 'processor' => 'App\\State\\ItemProcessor', 'security' => 'ITEM_DELETE'],
             $this->workflow($result, 'route.api.items.id.delete')->main->attributes,
-            'Its own security replaces the resource\'s; the resource\'s processor stays.',
+            "Its own security replaces the resource's; the resource's processor stays.",
         );
         self::assertSame(
             ['methods' => 'POST', 'path' => '/api/loans.{_format}', 'processor' => 'App\\State\\LendProcessor', 'security' => 'LOAN_CREATE'],

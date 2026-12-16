@@ -251,7 +251,7 @@ final readonly class TimeReading
     private function symfony(string $call): array
     {
         return [
-            'message' => \sprintf('%s is Symfony Clock, which only the project\'s clock wraps.', $call),
+            'message' => \sprintf("%s is Symfony Clock, which only the project's clock wraps.", $call),
             'tip' => \sprintf('Read the time through %s; a service injects Psr\Clock\ClockInterface.', $this->clock),
         ];
     }

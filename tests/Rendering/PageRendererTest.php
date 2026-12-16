@@ -262,7 +262,7 @@ final class PageRendererTest extends TestCase
 
         self::assertSame('—', $parsed->sections['Journey']);
         self::assertStringContainsString('stateDiagram-v2', $parsed->sections['Decisions'], 'The state machine stays factual.');
-        self::assertSame('—', $parsed->section(PageSection::Decisions), 'Claude\'s part is empty.');
+        self::assertSame('—', $parsed->section(PageSection::Decisions), "Claude's part is empty.");
     }
 
     /**
@@ -411,7 +411,7 @@ final class PageRendererTest extends TestCase
         $workflow = new Workflow(new WorkflowId('command.app.purge'), WorkflowType::commands(), 'app:purge', new EntryPoint('command', 'app:purge', new FileRef('src/Command/PurgeCommand.php')));
         $parsed = new PageParser()->parse(new PageRenderer()->render($workflow, RenderingFixtures::history(), RenderingContext::of([$workflow])));
 
-        self::assertSame('—', $parsed->sections['Decisions'], 'Nothing to draw, no line between nobody\'s diagrams.');
+        self::assertSame('—', $parsed->sections['Decisions'], "Nothing to draw, no line between nobody's diagrams.");
         self::assertSame('—', $parsed->sections['Cross-cutting mechanisms']);
     }
 }

@@ -72,7 +72,7 @@ final class LaravelAdapterTest extends TestCase
         self::assertSame(['methods' => 'GET', 'path' => '/about'], $about->main->attributes);
         self::assertSame('app/Http/Controllers/AboutController.php', $about->main->declaredIn->path);
         self::assertSame('GET /orders/{order}', $this->workflow($result, 'route.orders.show')->title);
-        self::assertSame([], array_filter($this->ids($result), static fn (string $id): bool => str_contains($id, 'livewire')), 'The routes Livewire registers are not the project\'s.');
+        self::assertSame([], array_filter($this->ids($result), static fn (string $id): bool => str_contains($id, 'livewire')), "The routes Livewire registers are not the project's.");
     }
 
     public function testSecurityComesFromTheMiddlewaresAndAPolicyIsAFileOfTheRoute(): void
@@ -164,7 +164,7 @@ final class LaravelAdapterTest extends TestCase
         self::assertSame(self::EXPECTED_WORKFLOWS, $this->ids($result));
         self::assertSame('Could not open input file: artisan', $adapter->fallbackCause);
         self::assertSame(Confidence::Medium, $this->workflow($result, 'route.orders.index')->confidence);
-        self::assertSame('auth, can:create,App\Models\Order', $this->workflow($result, 'route.orders.store')->main->attributes['security'] ?? null, 'The group\'s middleware is followed.');
+        self::assertSame('auth, can:create,App\Models\Order', $this->workflow($result, 'route.orders.store')->main->attributes['security'] ?? null, "The group's middleware is followed.");
         self::assertSame('auth, can:view,order', $this->workflow($result, 'route.orders.show')->main->attributes['security'] ?? null);
         self::assertCount(1, $this->workflow($result, 'route.orders.store')->mechanisms, 'The listeners Laravel discovers are read from the code.');
     }

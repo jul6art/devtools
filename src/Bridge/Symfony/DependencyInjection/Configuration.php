@@ -31,7 +31,7 @@ class Configuration implements ConfigurationInterface
         $treeBuilder->getRootNode()
             ->children()
                 ->booleanNode('enabled')
-                    ->info('Registers the bundle\'s services. false leaves it installed and inert.')
+                    ->info("Registers the bundle's services. false leaves it installed and inert.")
                     ->defaultTrue()
                 ->end()
                 ->scalarNode('docs_dir')

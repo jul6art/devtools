@@ -25,12 +25,12 @@ final class NodeDependencies
             return;
         }
 
-        $npm = new ExecutableFinder()->find('npm') ?? TestCase::markTestSkipped('npm is not installed: the fixture\'s TypeScript cannot be installed.');
+        $npm = new ExecutableFinder()->find('npm') ?? TestCase::markTestSkipped("npm is not installed: the fixture's TypeScript cannot be installed.");
         $install = new Process([$npm, is_file($project.'/package-lock.json') ? 'ci' : 'install', '--no-audit', '--no-fund', '--loglevel=error'], $project, timeout: 600);
         $install->run();
 
         if (!$install->isSuccessful()) {
-            TestCase::markTestSkipped('The fixture\'s Node dependencies could not be installed (npm or network unavailable): '.$install->getErrorOutput());
+            TestCase::markTestSkipped("The fixture's Node dependencies could not be installed (npm or network unavailable): ".$install->getErrorOutput());
         }
     }
 }

@@ -169,7 +169,7 @@ final class RetroTest extends TestCase
             new Feedback('fb-2026-08-27-index-columns', FeedbackStatus::Fixed, new FeedbackTarget('route.order.index'), 'data-display', 'La colonne total est vide.', [$at('2026-08-27', 4)]),
             new Feedback('fb-2026-09-12-show-labels', FeedbackStatus::Fixed, new FeedbackTarget('route.order.show'), 'translation', 'Les libellés sont en anglais.', [$at('2026-09-12', 5)]),
             new Feedback('fb-2026-09-29-new-layout', FeedbackStatus::Open, new FeedbackTarget('route.order.new'), 'layout', 'Le bouton passe sous le formulaire.', [$at('2026-09-29', 6), $at('2026-10-06', 7)]),
-            new Feedback('fb-2026-09-10-show-required', FeedbackStatus::Fixed, new FeedbackTarget('route.order.show'), 'validation', 'Le champ requis n\'est pas signalé.', [$at('2026-09-10', 5, FeedbackSource::Verifier)]),
+            new Feedback('fb-2026-09-10-show-required', FeedbackStatus::Fixed, new FeedbackTarget('route.order.show'), 'validation', "Le champ requis n'est pas signalé.", [$at('2026-09-10', 5, FeedbackSource::Verifier)]),
             new Feedback('fb-2026-10-05-new-select', FeedbackStatus::Open, new FeedbackTarget('route.order.new'), 'ui-component', 'Un select natif reste dans le formulaire.', [$at('2026-10-05', 7, FeedbackSource::Verifier), $at('2026-10-15', 8, FeedbackSource::Verifier)]),
             new Feedback('fb-2026-06-20-old-remark', FeedbackStatus::Fixed, new FeedbackTarget('route.order.new'), 'layout', 'Avant la période.', [$at('2026-06-20', 0)]),
         ] as $one) {

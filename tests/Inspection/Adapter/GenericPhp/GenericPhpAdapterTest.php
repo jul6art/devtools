@@ -127,7 +127,7 @@ final class GenericPhpAdapterTest extends TestCase
         }
 
         self::assertSame(self::tree($expected), $actual);
-        self::assertContains('lib/db.php', array_map(static fn (TrackedFile $file): string => $file->file->path, new XmlTrackingStore(new WorkflowTypeRegistry())->read($project.'/.devtools/workflows/routes/orders.new.xml')->files), 'require_once __DIR__.\'/../../lib/db.php\' is a traversed file.');
+        self::assertContains('lib/db.php', array_map(static fn (TrackedFile $file): string => $file->file->path, new XmlTrackingStore(new WorkflowTypeRegistry())->read($project.'/.devtools/workflows/routes/orders.new.xml')->files), "require_once __DIR__.'/../../lib/db.php' is a traversed file.");
 
         $second = $this->inspect($project);
         self::assertSame(5, $second->count('unchanged'));

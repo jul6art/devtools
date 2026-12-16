@@ -156,8 +156,8 @@ final class FeedbackTest extends TestCase
     {
         file_put_contents($this->project.'/.devtools/config.xml', '<devtools xmlns="https://github.com/jul6art/devtools/schema/config/1" schema-version="1"><feedback><category name="accessibility"/><category name="layout"/></feedback></devtools>');
 
-        self::assertSame([], $this->recorder()->refusals(new FeedbackTarget('route.order.new'), 'accessibility', 'Le bouton n\'a pas de libellé.'));
-        self::assertCount(11, $this->recorder()->categories()->names(), 'One of DevTools\' own, declared again, is not counted twice.');
+        self::assertSame([], $this->recorder()->refusals(new FeedbackTarget('route.order.new'), 'accessibility', "Le bouton n'a pas de libellé."));
+        self::assertCount(11, $this->recorder()->categories()->names(), "One of DevTools' own, declared again, is not counted twice.");
         self::assertStringStartsWith('Where things are', $this->recorder()->categories()->all['layout']);
     }
 

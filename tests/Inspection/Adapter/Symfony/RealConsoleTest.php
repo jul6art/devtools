@@ -67,7 +67,7 @@ final class RealConsoleTest extends TestCase
         $install->run();
 
         if (!$install->isSuccessful()) {
-            self::markTestSkipped('The fixture\'s dependencies could not be installed (Composer or network unavailable): '.$install->getErrorOutput());
+            self::markTestSkipped("The fixture's dependencies could not be installed (Composer or network unavailable): ".$install->getErrorOutput());
         }
     }
 }

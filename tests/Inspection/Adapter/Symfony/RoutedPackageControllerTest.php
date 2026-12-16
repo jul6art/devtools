@@ -140,7 +140,7 @@ final class RoutedPackageControllerTest extends TestCase
         self::assertSame(
             ['route.admin.role.permission.index', 'route.admin.role.permission.save', 'route.home', 'route.legacy.dashboard', 'route.site.account.two.factor.en'],
             array_map(static fn (Workflow $workflow): string => (string) $workflow->id, $result->workflows),
-            'Neither the imported routes, nor the profiler\'s, nor a key whose controller is another.',
+            "Neither the imported routes, nor the profiler's, nor a key whose controller is another.",
         );
 
         $grid = $this->workflow($result, 'route.admin.role.permission.save');
@@ -152,13 +152,13 @@ final class RoutedPackageControllerTest extends TestCase
         $redirect = $this->workflow($result, 'route.legacy.dashboard');
         self::assertSame('config/routes/legacy.yaml', $redirect->main->declaredIn->path, 'Under when@prod too.');
         self::assertSame(['symfony/framework-bundle'], array_map(static fn (PackageRef $package): string => $package->name, $redirect->packages));
-        self::assertSame(['legacy_gallery'], array_map(static fn (EntryPoint $satellite): string => $satellite->name, $redirect->satellites), 'One action of one file: one workflow, like a method of the project\'s.');
+        self::assertSame(['legacy_gallery'], array_map(static fn (EntryPoint $satellite): string => $satellite->name, $redirect->satellites), "One action of one file: one workflow, like a method of the project's.");
 
         $twoFactor = $this->workflow($result, 'route.site.account.two.factor.en');
         self::assertSame('config/routes/two_factor.yaml', $twoFactor->main->declaredIn->path, 'Found by the key the locales share.');
         self::assertSame(['site_account_two_factor.fr'], array_map(static fn (EntryPoint $satellite): string => $satellite->name, $twoFactor->satellites));
 
-        self::assertSame([], $this->workflow($result, 'route.home')->packages, 'The project\'s own controller is unchanged.');
+        self::assertSame([], $this->workflow($result, 'route.home')->packages, "The project's own controller is unchanged.");
     }
 
     public function testWithoutTheRouteFileThePackagesControllerStaysOut(): void

@@ -99,7 +99,7 @@ final class PageRedactionTest extends TestCase
 
         file_put_contents($configuration, str_replace('<language pages="fr"/>', '', (string) file_get_contents($configuration)));
         $this->inspect(fallbackLanguage: 'es');
-        self::assertSame('es', $this->brief()->language, 'The bundle\'s configuration wins over English.');
+        self::assertSame('es', $this->brief()->language, "The bundle's configuration wins over English.");
     }
 
     public function testALanguageThatIsNotTwoLettersIsRefused(): void
@@ -230,7 +230,7 @@ final class PageRedactionTest extends TestCase
         ];
         yield 'separator copied' => [
             static fn (string $draft): string => str_replace('## Data', PageSection::CLAUDE_BELOW."\n\n## Data", $draft),
-            'must not carry the line that separates DevTools\' diagrams from yours',
+            "must not carry the line that separates DevTools' diagrams from yours",
         ];
         yield 'decisions emptied while the model records some' => [
             static fn (string $draft): string => (string) preg_replace('/(## Decisions\n\n).*?(\n## Data)/s', '$1—$2', $draft),

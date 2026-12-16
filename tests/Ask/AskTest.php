@@ -61,10 +61,10 @@ final class AskTest extends TestCase
     {
         yield ['Que se passe-t-il quand un opérateur valide une commande ?', 'route.order.validate'];
         yield ['Comment le catalogue est-il importé ?', 'command.app.import-catalog'];
-        yield ['Qui traite le message de création d\'une commande ?', 'async.order-created'];
-        yield ['Où modifie-t-on le site d\'un client ?', 'route.customer.edit'];
-        yield ['Comment la supervision vérifie-t-elle l\'application ?', 'route.health'];
-        yield ['Comment est calculé le prix d\'une commande ?', 'route.order.new'];
+        yield ["Qui traite le message de création d'une commande ?", 'async.order-created'];
+        yield ["Où modifie-t-on le site d'un client ?", 'route.customer.edit'];
+        yield ["Comment la supervision vérifie-t-elle l'application ?", 'route.health'];
+        yield ["Comment est calculé le prix d'une commande ?", 'route.order.new'];
         yield ['Comment le nombre de commandes est-il recalculé sans recharger la page ?', 'ui.cart-summary'];
         yield ['What happens when an order is created?', 'async.order-created'];
     }
@@ -123,7 +123,7 @@ final class AskTest extends TestCase
         self::assertSame([], new PageSelector()->select($first, 'kubernetes'));
 
         $page = $project.'/docs/workflows/routes/health.md';
-        file_put_contents($page, str_replace('Point de santé de l\'application', 'Point de santé de l\'application, déployée sur Kubernetes', (string) file_get_contents($page)));
+        file_put_contents($page, str_replace("Point de santé de l'application", "Point de santé de l'application, déployée sur Kubernetes", (string) file_get_contents($page)));
         touch($page, time() + 5);
         self::assertSame('route.health', new PageSelector()->select($store->current($directory, new WorkflowTypeRegistry()), 'kubernetes')[0]->id ?? null);
 
@@ -164,7 +164,7 @@ final class AskTest extends TestCase
         $index = $project.'/.devtools/index.xml';
         file_put_contents($index, str_replace('title="POST /orders/{id}/validate" status="fresh"', 'title="POST /orders/{id}/validate" status="stale"', (string) file_get_contents($index)));
         $client = $this->client('sk-ant-test');
-        $client->answer = 'L\'opérateur valide la commande par `route.order.validate`, qui la fait passer de `draft` à `validated` ; `async.order-created` prévient ensuite le client.';
+        $client->answer = "L'opérateur valide la commande par `route.order.validate`, qui la fait passer de `draft` à `validated` ; `async.order-created` prévient ensuite le client.";
         $tester = new CommandTester(new AskCommand(new QuestionAnswerer($client)));
 
         self::assertSame(0, $tester->execute(['question' => 'Que se passe-t-il quand un opérateur valide une commande ?', '--path' => $project]));

@@ -50,7 +50,7 @@ final class BladeReferenceExtractorTest extends TestCase
             'orders/_row.blade.php',
             'partials/admin.blade.php',
             'partials/banner.blade.php',
-        ], $references->views, 'A view built at runtime is not seen, and a package\'s view is not the project\'s.');
+        ], $references->views, "A view built at runtime is not seen, and a package's view is not the project's.");
         self::assertSame(['App\Livewire\Admin\UsersTable', 'App\Livewire\CartSummary', 'App\View\Components\Alert', 'App\View\Components\Forms\TextInput'], $references->classes);
         self::assertSame(['orders.show'], $references->routes);
     }

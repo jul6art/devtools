@@ -105,7 +105,7 @@ final class RuleTest extends TestCase
         $store = new XmlRuleStore();
         $rule = $store->read($this->written(self::EXAMPLE));
 
-        self::assertSame('Un champ de sélection d\'entité utilise Select2Type, jamais un select natif.', $rule->instruction, 'Written on two lines, one text.');
+        self::assertSame("Un champ de sélection d'entité utilise Select2Type, jamais un select natif.", $rule->instruction, 'Written on two lines, one text.');
         self::assertSame(['templates/**/_form.html.twig'], $rule->appliesTo->globs);
         self::assertSame('ui-component', $rule->appliesTo->category);
         self::assertEquals($rule, $store->read($this->written($store->serialize($rule))));
@@ -131,7 +131,7 @@ final class RuleTest extends TestCase
         yield 'no feedback of origin' => ['feedback="fb-2026-10-20-order-product"', 'feedback=" "'];
         yield 'an empty instruction' => ["Un champ de sélection d'entité utilise Select2Type,\n    jamais un select natif.", ' '];
         yield 'an unknown status' => ['status="proposed"', 'status="enforced"'];
-        yield 'an identifier that is not a rule\'s' => ['id="rule-product-fields-use-select2"', 'id="product-fields"'];
+        yield "an identifier that is not a rule's" => ['id="rule-product-fields-use-select2"', 'id="product-fields"'];
         yield 'an absolute glob' => ['glob="templates/**/_form.html.twig"', 'glob="/templates/_form.html.twig"'];
     }
 
@@ -272,7 +272,7 @@ final class RuleTest extends TestCase
      */
     public function testOnlyAnActiveRuleIsGivenAndOnlyWhereItApplies(): void
     {
-        $this->rules()->save(new Rule(self::RULE, RuleStatus::Proposed, '2026-10-20', [self::FEEDBACK], new AppliesTo(['templates/**/_form.html.twig'], ['routes'], 'ui-component'), 'Un champ de sélection d\'entité utilise Select2Type.'));
+        $this->rules()->save(new Rule(self::RULE, RuleStatus::Proposed, '2026-10-20', [self::FEEDBACK], new AppliesTo(['templates/**/_form.html.twig'], ['routes'], 'ui-component'), "Un champ de sélection d'entité utilise Select2Type."));
 
         self::assertStringNotContainsString(self::RULE, $this->context('templates/order/_form.html.twig'));
 
@@ -280,7 +280,7 @@ final class RuleTest extends TestCase
         self::assertSame(0, $activate->execute(['rules' => [self::RULE]]));
         self::assertStringContainsString(self::RULE.' is active', self::flat($activate));
 
-        self::assertStringContainsString("DevTools: the rules of this project for templates/order/_form.html.twig — follow them:\n- ".self::RULE.': Un champ de sélection d\'entité utilise Select2Type.', $this->context('templates/order/_form.html.twig'));
+        self::assertStringContainsString("DevTools: the rules of this project for templates/order/_form.html.twig — follow them:\n- ".self::RULE.": Un champ de sélection d'entité utilise Select2Type.", $this->context('templates/order/_form.html.twig'));
         self::assertStringNotContainsString(self::RULE, $this->context('src/Form/OrderType.php'), 'Another file.');
         self::assertSame(1, $this->rules()->stats()->of(self::RULE)->applied);
         self::assertEquals(new \DateTimeImmutable('2026-10-20T10:00:00+02:00'), $this->rules()->stats()->of(self::RULE)->lastApplied);

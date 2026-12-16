@@ -105,7 +105,7 @@ final class AngularAdapterTest extends TestCase
         $edges = static fn (Workflow $workflow): array => array_map(static fn (Edge $edge): string => $edge->target.' '.$edge->label, $workflow->navigation);
 
         self::assertSame(['admin.users link', 'orders link'], $edges($this->workflow($result, 'route.root')), 'A literal routerLink and an array of literals.');
-        self::assertSame(['orders.id link'], $edges($this->workflow($result, 'route.orders')), '[\'/orders\', order.id] is /orders/:id.');
+        self::assertSame(['orders.id link'], $edges($this->workflow($result, 'route.orders')), "['/orders', order.id] is /orders/:id.");
         self::assertSame(['orders navigate'], $edges($this->workflow($result, 'route.orders.id')));
     }
 
@@ -135,10 +135,10 @@ final class AngularAdapterTest extends TestCase
             'integration.loan-service',
             'route.loans',
             'route.loans.id',
-        ], $this->ids($result), 'The service of the project\'s own ApiClient is no integration.');
-        self::assertSame(['endpoints' => 'GET /api/loans'], $this->workflow($result, 'integration.loan-list')->main->attributes, 'The table\'s path is its call.');
+        ], $this->ids($result), "The service of the project's own ApiClient is no integration.");
+        self::assertSame(['endpoints' => 'GET /api/loans'], $this->workflow($result, 'integration.loan-list')->main->attributes, "The table's path is its call.");
         self::assertSame(['endpoints' => 'GET /api/loans/*, POST /api/loans/*/return'], $this->workflow($result, 'integration.loan-detail')->main->attributes, 'The IRI of the item is no endpoint.');
-        self::assertSame(['endpoints' => 'GET /api/stats, POST /api/loans'], $this->workflow($result, 'integration.loan-service')->main->attributes, 'HttpClient and the kit\'s client, under an alias, in one integration.');
+        self::assertSame(['endpoints' => 'GET /api/stats, POST /api/loans'], $this->workflow($result, 'integration.loan-service')->main->attributes, "HttpClient and the kit's client, under an alias, in one integration.");
         self::assertSame(['endpoints' => 'PATCH /api/borrowers/:param'], $this->workflow($result, 'integration.borrower-service')->main->attributes, 'Injected by its constructor.');
         self::assertSame('component', $this->workflow($result, 'integration.loan-detail')->main->declaredIn->role->value, 'A component stays a component.');
     }

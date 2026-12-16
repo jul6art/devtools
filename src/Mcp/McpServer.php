@@ -107,7 +107,7 @@ final readonly class McpServer
                 $this->getKnowledge(...),
                 'get_knowledge',
                 'Knowledge of the stack',
-                'Returns the knowledge sheet of the project\'s stacks: where the framework puts its routes, rules and side effects, and the conventions the pages follow. Call it once, before reading code of a framework you are unsure of.',
+                "Returns the knowledge sheet of the project's stacks: where the framework puts its routes, rules and side effects, and the conventions the pages follow. Call it once, before reading code of a framework you are unsure of.",
                 self::readOnly('Knowledge of the stack'),
                 self::schema(['stack' => ['type' => 'string', 'description' => 'A stack root (".", "front") or a knowledge key (symfony-7); every stack when omitted']]),
             )

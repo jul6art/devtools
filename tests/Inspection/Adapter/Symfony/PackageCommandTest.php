@@ -77,7 +77,7 @@ final class PackageCommandTest extends TestCase
         self::assertSame(
             ['command.app.report', 'command.app.user.create'],
             array_map(static fn (Workflow $workflow): string => (string) $workflow->id, $result->workflows),
-            'Neither the bundle\'s own command nor the framework\'s.',
+            "Neither the bundle's own command nor the framework's.",
         );
 
         $create = $this->workflow($result, 'command.app.user.create');
@@ -88,7 +88,7 @@ final class PackageCommandTest extends TestCase
 
         $report = $this->workflow($result, 'command.app.report');
         self::assertSame('src/Command/ReportCommand.php', $report->main->declaredIn->path);
-        self::assertSame([], $report->packages, 'The project\'s own command is unchanged.');
+        self::assertSame([], $report->packages, "The project's own command is unchanged.");
         self::assertSame([], $report->main->attributes);
     }
 

@@ -208,7 +208,7 @@ final readonly class AiRunner
             $file = str_starts_with($prompt, '/') ? $prompt : $directory->root->absolute($prompt);
 
             if (!str_starts_with($file, rtrim($resources, '/')) && !str_starts_with($file, $directory->root->path.'/')) {
-                throw new TaskRefused(\sprintf('its prompt %s is neither DevTools\' nor the project\'s', $prompt));
+                throw new TaskRefused(\sprintf("its prompt %s is neither DevTools' nor the project's", $prompt));
             }
 
             $system[] = ['type' => 'text', 'text' => (string) file_get_contents($file)];

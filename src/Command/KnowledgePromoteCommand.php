@@ -40,7 +40,7 @@ final class KnowledgePromoteCommand extends Command
     {
         $this
             ->addArgument('key', InputArgument::REQUIRED, 'The stack and its major version: symfony-7, angular-18…')
-            ->addOption('from', null, InputOption::VALUE_REQUIRED, 'Take the file from this project\'s .devtools/knowledge/ instead of the library');
+            ->addOption('from', null, InputOption::VALUE_REQUIRED, "Take the file from this project's .devtools/knowledge/ instead of the library");
     }
 
     #[\Override]
