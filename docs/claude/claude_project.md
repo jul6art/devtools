@@ -301,6 +301,9 @@ périmètre de `.php-cs-fixer.dist.php`, exclusions comprises — `fix tests` a 
 - **v3.13.2 étiquetée le 2026-12-05** : les huit champs décidés d'un workflow sont les plus riches de TOUS les fichiers qu'il
   lit — la lecture ne s'arrête plus à cinquante points avant le classement (une ligne ajoutée à une entité de cegeta
   retirait des décisions d'une autre entité). Portée à chaque consommateur ; release GitHub construite le jour même.
+- **v3.13.3 étiquetée le 2026-12-17** : un verdict dont une remarque tient sur plusieurs lignes, ou rendu dans un bloc de
+  code Markdown, se lit (deux verdicts « approved » de devinthedocs avaient été lus « inconclusive ») ; la raison d'un
+  refus s'écrit sur une ligne, que `outcome.xml` relise. Portée à chaque consommateur.
 - ⚠️ **Une release change `server.json` avec le badge du README**, dans le même commit : sa `version` et l'étiquette de
   l'image de `packages[0].identifier` sont celles du tag. Le job `registry` du workflow de release refuse sinon, après
   avoir poussé l'image.
