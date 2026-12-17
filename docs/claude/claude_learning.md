@@ -918,3 +918,8 @@
   valide contre le schéma qui le lira (le cas « a finding laid out on several lines » le fait) ; un texte écrit par
   un agent se lit sur une ligne (`XmlVerificationStore::line()`), et ce qu'on écrit pour la gate se relit dans le
   même test (`readOutcome` du cas « a finding of blank lines », rouge avant).
+- **2026-12-17 — Les specs sont au nom de `jul6art`, auteur du besoin compris.** L'entrée du 2026-09-16 (« le nom du
+  paquet est celui du dépôt ») décrivait des specs qui disaient un autre nom de paquet : depuis la passe T34 de l'audit
+  de superp, elles nomment `jul6art/devtools` et `jul6art/symfony-skeleton-generator`, et l'auteur du besoin est
+  « Jul6art » seul (décision de jul6art). **Règle :** DevTools est un projet personnel ; ses documents ne nomment
+  que jul6art comme auteur.

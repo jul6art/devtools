@@ -51,9 +51,9 @@ le test qui passe au rouge si on les retire (vérifié par mutation le 2026-09-1
 
 ### Documents de référence — à relire à CHAQUE prompt
 - `docs/specs.md` — ce que l'outil est, module par module, et la feuille de route (**français**,
-  version brouillon 0.2 « à valider »). ⚠️ Il nommait le paquet et le
-  générateur d'un autre nom : le dépôt réel est **`jul6art/devtools`**,
-  c'est lui qui fait foi. Ne pas renommer quoi que ce soit d'après les specs sans décision explicite.
+  version brouillon 0.2 « à valider »). Il nomme le paquet `jul6art/devtools` et le générateur
+  `jul6art/symfony-skeleton-generator`, comme le dépôt. ⚠️ Si les specs et le dépôt divergent un jour
+  sur un nom, le dépôt fait foi : ne rien renommer d'après les specs sans décision explicite.
 - `docs/adr/` — les décisions et les lots du MVP ; **un lot ne démarre pas sans son ADR `Accepted`**
   (ADR-0000). `docs/adr/README.md` donne l'ordre, le graphe de dépendances et les écarts assumés
   avec les specs. ⚠️ Quand une ADR acceptée contredit `docs/specs.md`, **l'ADR fait foi**.
