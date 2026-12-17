@@ -171,9 +171,26 @@ final class VerificationTest extends TestCase
         yield 'a category of its own' => [$verdict('rejected', $finding('workflow="route.order.new" severity="blocking" category="aesthetics"')), VerificationVerdict::Inconclusive, ['"aesthetics" is not a category of feedback']];
         yield 'approved with a blocking finding' => [$verdict('approved', $finding('workflow="route.order.new" severity="blocking" category="layout"')), VerificationVerdict::Inconclusive, ['Approved with a blocking finding']];
         yield 'rejected without a blocking one' => [$verdict('rejected', $finding('workflow="route.order.new" severity="minor" category="layout"')), VerificationVerdict::Inconclusive, ['Rejected without a blocking finding']];
+        // The agent's own example lays a finding out on several lines, and a session may answer inside a Markdown code
+        // block: both are the verdict (devinthedocs, 2026-12-17 — two approved verdicts read as inconclusive).
+        yield 'a finding laid out on several lines' => [$verdict('approved', $finding('workflow="route.order.new" severity="minor" category="layout"', "\n    The product field is a native select;\n    the other forms use Select2.\n  ")), VerificationVerdict::Approved, []];
+        yield 'inside a Markdown code block' => ["```xml\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n".$verdict('approved')."\n```\n", VerificationVerdict::Approved, []];
+        // The reason quotes the value refused, on several lines: the outcome written for the gate must still read back.
+        yield 'a finding of blank lines' => [$verdict('approved', $finding('workflow="route.order.new" severity="minor" category="layout"', "\n   \n  ")), VerificationVerdict::Inconclusive, ['verdict.xml']];
         yield 'not XML' => ['The change looks fine to me.', VerificationVerdict::Inconclusive, ['verdict.xml']];
         yield 'a verdict of another kind' => [$verdict('maybe'), VerificationVerdict::Inconclusive, ['verdict.xml']];
         yield 'no verdict' => [null, VerificationVerdict::Inconclusive, ['No verdict']];
+    }
+
+    public function testAFindingLaidOutOnSeveralLinesIsReadAsOneSentence(): void
+    {
+        $folder = (string) $this->prepare([self::TEMPLATE]);
+        file_put_contents($folder.'/verdict.xml', "<verification xmlns=\"https://github.com/jul6art/devtools/schema/verification/1\" schema-version=\"1\" verdict=\"approved\">\n  <finding workflow=\"route.order.new\" severity=\"minor\" category=\"layout\">\n    The product field is a native select;\n    the other forms use Select2.\n  </finding>\n</verification>");
+
+        $outcome = new VerificationCollector()->collect($folder, new \DateTimeImmutable('2026-10-20T14:00:00+00:00'));
+
+        self::assertSame(VerificationVerdict::Approved, $outcome->verdict);
+        self::assertSame('The product field is a native select; the other forms use Select2.', $outcome->findings[0]->text);
     }
 
     public function testASelectorOnAWorkflowWithoutCapturesCannotBeChecked(): void

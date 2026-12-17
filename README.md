@@ -1078,7 +1078,8 @@ message, not a line of the conversation. The agent reads it, and answers with a 
 of the captured page, a sentence. It cannot write: the session that called it writes its answer to
 `verdict.xml` in the folder. `verify:collect` then checks it — a workflow it was shown, a category of the list,
 a selector the captured page has, a rejection that says what blocks — and anything it cannot check counts as
-`inconclusive`, never as approved.
+`inconclusive`, never as approved. Layout is not a fault: a finding laid out on several lines is read as one
+sentence, and a verdict answered inside a Markdown code block (` ```xml … ``` `) is the XML in it.
 
 The gate asks for all this on its own for any change to a template or a form: its `verification` step prepares
 the folder, says what to do, and turns green once the verdict collected for that very state of the change is

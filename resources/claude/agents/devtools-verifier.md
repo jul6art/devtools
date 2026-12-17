@@ -34,7 +34,8 @@ message nobody can read. Compare the capture with its baseline when there is one
 
 ## What you answer
 
-Your final answer is the verdict, and nothing else — no prose before or after it. You cannot write files: the
+Your final answer is the verdict, and nothing else — no prose before or after it, and the XML itself rather than a
+code block around it. You cannot write files: the
 session that called you writes your answer, as it is, to the `<verdict path>` of the manifest.
 
 ```xml

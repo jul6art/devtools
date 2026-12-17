@@ -43,7 +43,8 @@ final readonly class VerificationCollector
         try {
             [$verdict, $findings] = $this->store->readVerdict($folder.'/'.self::VERDICT);
         } catch (InvalidXml $invalid) {
-            return new Outcome(VerificationVerdict::Inconclusive, $at, [$invalid->getMessage()]);
+            // The message may quote the refused value, line breaks included: the outcome says it on one line.
+            return new Outcome(VerificationVerdict::Inconclusive, $at, [XmlVerificationStore::line($invalid->getMessage())]);
         }
 
         [$pages, $categories] = self::manifest($folder);

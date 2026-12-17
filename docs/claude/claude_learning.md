@@ -909,3 +909,12 @@
   — des « faits changés » sur un code qui n'avait pas bougé. **Règle :** une borne qui garde « les meilleurs »
   s'applique à ce qu'on GARDE, après le classement, jamais à ce qu'on LIT ; le test le prouve en lisant un fichier riche
   après un fichier de cinquante points (`testAFileReadLateStillCompetesForTheEightFields`, rouge avec l'arrêt anticipé).
+- **2026-12-17 — Le schéma du verdict refusait ce que la fiche du vérificateur montre en exemple.** La fiche
+  (`resources/claude/agents/devtools-verifier.md`) écrit une remarque sur plusieurs lignes ; le type `nonEmpty` du
+  verdict (`.*\S.*`, où le point ne couvre pas le retour à la ligne) la refusait. Deux verdicts « approved » de
+  devinthedocs ont été lus « inconclusive » : l'un pour sa mise en page, l'autre parce que la session l'avait rendu
+  dans un bloc de code Markdown. Et la raison du refus, qui cite le texte avec ses lignes, était écrite dans
+  `outcome.xml` sous une forme que le même schéma refusait à la relecture. **Règle :** un exemple donné à Claude se
+  valide contre le schéma qui le lira (le cas « a finding laid out on several lines » le fait) ; un texte écrit par
+  un agent se lit sur une ligne (`XmlVerificationStore::line()`), et ce qu'on écrit pour la gate se relit dans le
+  même test (`readOutcome` du cas « a finding of blank lines », rouge avant).

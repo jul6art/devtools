@@ -24,7 +24,7 @@
     <xs:element name="outcome">
         <xs:complexType>
             <xs:sequence>
-                <xs:element name="reason" type="t:nonEmpty" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="reason" type="t:text" minOccurs="0" maxOccurs="unbounded"/>
                 <xs:element name="finding" type="t:finding" minOccurs="0" maxOccurs="unbounded"/>
             </xs:sequence>
             <xs:attribute name="schema-version" type="xs:positiveInteger" use="required"/>
@@ -35,7 +35,7 @@
 
     <xs:complexType name="finding">
         <xs:simpleContent>
-            <xs:extension base="t:nonEmpty">
+            <xs:extension base="t:text">
                 <xs:attribute name="workflow" type="t:nonEmpty" use="required"/>
                 <xs:attribute name="severity" use="required">
                     <xs:simpleType>
@@ -57,6 +57,15 @@
             <xs:enumeration value="approved"/>
             <xs:enumeration value="rejected"/>
             <xs:enumeration value="inconclusive"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- A sentence written by the verifier, or a reason that quotes one: a line break is layout, not a fault — the agent's
+         own example lays a finding out on several lines. DevTools reads it as one line. -->
+    <xs:simpleType name="text">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:pattern value="[\s\S]*\S[\s\S]*"/>
         </xs:restriction>
     </xs:simpleType>
 

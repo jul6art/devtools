@@ -37,7 +37,7 @@ final readonly class XmlVerificationStore
      */
     public function readVerdict(string $path): array
     {
-        $root = $this->root($path, 'verification');
+        $root = $this->root($path, 'verification', self::unfenced(self::contentOf($path)));
 
         return [VerificationVerdict::from($root->getAttribute('verdict')), $this->findings($root)];
     }
@@ -47,7 +47,7 @@ final readonly class XmlVerificationStore
      */
     public function readOutcome(string $path): Outcome
     {
-        $root = $this->root($path, 'outcome');
+        $root = $this->root($path, 'outcome', self::contentOf($path));
 
         return new Outcome(
             VerificationVerdict::from($root->getAttribute('verdict')),
@@ -63,7 +63,7 @@ final readonly class XmlVerificationStore
         $root = $this->dom->element($xml, 'outcome', ['schema-version' => (string) self::SCHEMA_VERSION, 'verdict' => $outcome->verdict->value, 'collected-at' => self::date($outcome->collectedAt)]);
 
         foreach ($outcome->reasons as $reason) {
-            $this->dom->element($root, 'reason', text: $reason);
+            $this->dom->element($root, 'reason', text: self::line($reason));
         }
 
         foreach ($outcome->findings as $finding) {
@@ -73,9 +73,25 @@ final readonly class XmlVerificationStore
         $this->writer->write($path, $this->dom->toXml($xml));
     }
 
-    private function root(string $path, string $expected): \DOMElement
+    /**
+     * A text of the verdict on one line: the verifier may lay a finding out on several lines, and a reason may quote one.
+     */
+    public static function line(string $text): string
     {
-        $root = DomBuilder::root($this->loader->loadValidated(self::contentOf($path), $path, Resources::path('schemas/verification.xsd'), self::SCHEMA_VERSION));
+        return trim((string) preg_replace('/\s+/u', ' ', $text));
+    }
+
+    /**
+     * The verdict inside a Markdown code block (```xml … ```), as a session may answer: the XML in it is the verdict.
+     */
+    private static function unfenced(string $content): string
+    {
+        return 1 === preg_match('/\A\s*```[^\n]*\n(.*)\n\s*```\s*\z/s', $content, $match) ? $match[1] : $content;
+    }
+
+    private function root(string $path, string $expected, string $content): \DOMElement
+    {
+        $root = DomBuilder::root($this->loader->loadValidated($content, $path, Resources::path('schemas/verification.xsd'), self::SCHEMA_VERSION));
 
         if ($expected !== $root->localName) {
             throw InvalidXml::refused($path, \sprintf('expected <%s>, found <%s>.', $expected, $root->localName));
@@ -94,7 +110,7 @@ final readonly class XmlVerificationStore
                 $finding->getAttribute('workflow'),
                 $finding->getAttribute('severity'),
                 $finding->getAttribute('category'),
-                trim($finding->textContent),
+                self::line($finding->textContent),
                 $finding->hasAttribute('selector') ? $finding->getAttribute('selector') : null,
             ),
             $this->dom->children($root, 'finding'),
