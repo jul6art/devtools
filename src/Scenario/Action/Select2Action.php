@@ -31,14 +31,15 @@ final class Select2Action implements ActionInterface
 
         // Select2 puts its container right after the select it hides.
         $opener = $select->findElement(WebDriverBy::xpath('following-sibling::span[contains(concat(" ", normalize-space(@class), " "), " select2-container ")][1]//span[contains(@class, "select2-selection")]'));
-        $opener->click();
+        Elements::click($client, $opener);
 
         $search = Elements::css($client, '.select2-container--open .select2-search__field', $context->timeout);
         $search->sendKeys($step->arguments['search'] ?? '');
 
-        Elements::first($client, $context->timeout, \sprintf('no result "%s" for "%s"', $pick, $step->arguments['search'] ?? ''), [
+        $result = Elements::first($client, $context->timeout, \sprintf('no result "%s" for "%s"', $pick, $step->arguments['search'] ?? ''), [
             WebDriverBy::xpath(\sprintf('//li[contains(@class, "select2-results__option") and not(contains(@class, "loading-results")) and normalize-space()=%s]', Elements::literal($pick))),
-        ])->click();
+        ]);
+        Elements::click($client, $result);
 
         $chosen = $client->executeScript('var s = arguments[0]; return s.selectedIndex < 0 ? null : s.options[s.selectedIndex].text;', [$select]);
 

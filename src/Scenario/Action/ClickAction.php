@@ -24,6 +24,6 @@ final class ClickAction implements ActionInterface
     {
         $text = $step->arguments['text'] ?? null;
         $target = null === $text ? Elements::css($client, $step->arguments['selector'] ?? '', $context->timeout) : Elements::clickable($client, $text, $context->timeout);
-        $target->click();
+        Elements::click($client, $target);
     }
 }

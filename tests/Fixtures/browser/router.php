@@ -88,6 +88,27 @@ if ('/select2' === $path) {
     return true;
 }
 
+// A bar fixed at the bottom of the window, as a debug toolbar or a cookie banner: once the browser has scrolled what
+// a step clicks into view, it lies at the bottom edge, under the bar.
+if ('/covered' === $path) {
+    $page('Covered', <<<'HTML'
+        <div style="height: 1500px">Top</div>
+        <form method="post" action="/form">
+          <label for="urgent">Urgent</label><input type="checkbox" id="urgent" name="urgent">
+          <label for="product">Product</label>
+          <select id="product" name="product" class="js-select2"><option value=""></option><option value="ws">Widget S</option><option value="g">Gadget</option></select>
+          <button type="submit">Under the bar</button>
+        </form>
+        <div style="height: 1500px">Bottom</div>
+        <div style="position: fixed; left: 0; right: 0; bottom: 0; height: 150px; background: #222; color: #fff; z-index: 10">A bar</div>
+        <script src="/vendor/jquery.min.js"></script>
+        <script src="/vendor/select2.min.js"></script>
+        <script>$('.js-select2').select2({placeholder: 'Choose a product', width: '300px'});</script>
+        HTML, '<link rel="stylesheet" href="/vendor/select2.min.css">');
+
+    return true;
+}
+
 // What the remote Select2 searches, a little slowly: the results must be waited for.
 if ('/customers' === $path) {
     usleep(300_000);

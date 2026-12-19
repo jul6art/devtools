@@ -24,7 +24,7 @@ final class CheckAction implements ActionInterface
         $field = Elements::field($client, $step->arguments['field'] ?? '', $context->timeout);
 
         if (!$field->isSelected()) {
-            $field->click();
+            Elements::click($client, $field);
         }
     }
 }

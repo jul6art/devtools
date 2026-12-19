@@ -88,6 +88,16 @@ final class Elements
     }
 
     /**
+     * What a step clicks, brought to the middle of the window first. The browser scrolls it only as far as the bottom
+     * edge, where a bar fixed there — a debug toolbar, a cookie banner — would take the click instead.
+     */
+    public static function click(Client $client, WebDriverElement $element): void
+    {
+        $client->executeScript('arguments[0].scrollIntoView({block: "center", inline: "nearest"});', [$element]);
+        $element->click();
+    }
+
+    /**
      * A string as an XPath literal, whatever quotes it holds.
      */
     public static function literal(string $text): string

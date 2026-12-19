@@ -923,3 +923,10 @@
   de superp, elles nomment `jul6art/devtools` et `jul6art/symfony-skeleton-generator`, et l'auteur du besoin est
   « Jul6art » seul (décision de jul6art). **Règle :** DevTools est un projet personnel ; ses documents ne nomment
   que jul6art comme auteur.
+- **2026-12-19 — Le navigateur fait défiler une cible jusqu'au bord, pas jusqu'au centre.** Les scénarios de devinthedocs
+  cliquaient des boutons en bas de formulaire, le lien « Ouvrir la fiche » d'un inspecteur, l'ouverture d'un Select2 :
+  ChromeDriver amène l'élément au bord bas de la fenêtre, et la barre de débogage de Symfony, fixée là, prenait le
+  clic (« element click intercepted », 26 scénarios sur 153). devingame repliait la barre dans ses scénarios ; son repli
+  ne répondait pas toujours. **Règle :** ce qu'un pas clique est amené au milieu de la fenêtre avant le clic
+  (`Elements::click()`, pour `click`, `check` et `select2`) ; le test le prouve sous une barre fixée de 150 px
+  (`testWhatAFixedBarCoversIsBroughtToTheMiddleBeforeTheClick`, rouge sans le recentrage).

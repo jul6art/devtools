@@ -80,7 +80,7 @@ final class PantherRunnerTest extends TestCase
 {
     use UsesTemporaryDirectory;
 
-    private const array ROUTES = ['home' => '/', 'form' => '/form', 'done' => '/done', 'item' => '/items/{id}', 'select2' => '/select2', 'login' => '/login', 'private' => '/private', 'clock' => '/clock', 'memory' => '/memory'];
+    private const array ROUTES = ['home' => '/', 'form' => '/form', 'done' => '/done', 'item' => '/items/{id}', 'select2' => '/select2', 'login' => '/login', 'private' => '/private', 'clock' => '/clock', 'memory' => '/memory', 'covered' => '/covered'];
 
     private static ?Process $server = null;
 
@@ -262,6 +262,25 @@ final class PantherRunnerTest extends TestCase
         $this->assertPassed($result);
         self::assertSame('wxl', $this->client()->executeScript('return document.getElementById("product").value;'));
         self::assertSame('acme', $this->client()->executeScript('return document.getElementById("customer").value;'));
+    }
+
+    /**
+     * A bar fixed at the bottom of the window — a debug toolbar, a cookie banner — never takes the click meant for what
+     * lies under it: a checkbox, a Select2 field and a button are brought to the middle of the window before the click.
+     */
+    public function testWhatAFixedBarCoversIsBroughtToTheMiddleBeforeTheClick(): void
+    {
+        $result = $this->replay([
+            new Step('goto', ['route' => 'covered']),
+            new Step('check', ['field' => 'urgent']),
+            new Step('select2', ['field' => 'product', 'search' => 'Gad', 'pick' => 'Gadget']),
+            new Step('click', ['text' => 'Under the bar']),
+            new Step('assert-route', ['name' => 'done']),
+            new Step('assert-text', ['text' => 'yes', 'selector' => '.urgent']),
+            new Step('assert-text', ['text' => 'g', 'selector' => '.product']),
+        ]);
+
+        $this->assertPassed($result);
     }
 
     public function testASelect2ResultThatDoesNotExistFails(): void
