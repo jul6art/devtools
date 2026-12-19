@@ -1218,7 +1218,7 @@ final class ScenariosTest extends ScenarioTestCase
 One test per scenario, named after it. Both modes run the same runner: one browser for the run, cleaned
 between scenarios — no cookie, and nothing the application kept in `localStorage` or `sessionStorage`, so that a
 scenario never opens on what the previous one left; every step waits for what it looks for — never a fixed
-pause — up to the timeout.
+pause — up to the timeout, and looks again when the page rebuilds what it had found (a table redrawn, a page left).
 What a step clicks is brought to the middle of the window first, so that a bar fixed at the bottom — a debug toolbar,
 a cookie banner — never takes the click. The first step that fails stops its scenario.
 

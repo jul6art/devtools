@@ -80,7 +80,7 @@ final class PantherRunnerTest extends TestCase
 {
     use UsesTemporaryDirectory;
 
-    private const array ROUTES = ['home' => '/', 'form' => '/form', 'done' => '/done', 'item' => '/items/{id}', 'select2' => '/select2', 'login' => '/login', 'private' => '/private', 'clock' => '/clock', 'memory' => '/memory', 'covered' => '/covered'];
+    private const array ROUTES = ['home' => '/', 'form' => '/form', 'done' => '/done', 'item' => '/items/{id}', 'select2' => '/select2', 'login' => '/login', 'private' => '/private', 'clock' => '/clock', 'memory' => '/memory', 'covered' => '/covered', 'restless' => '/restless'];
 
     private static ?Process $server = null;
 
@@ -278,6 +278,22 @@ final class PantherRunnerTest extends TestCase
             new Step('assert-route', ['name' => 'done']),
             new Step('assert-text', ['text' => 'yes', 'selector' => '.urgent']),
             new Step('assert-text', ['text' => 'g', 'selector' => '.product']),
+        ]);
+
+        $this->assertPassed($result);
+    }
+
+    /**
+     * A page that rebuilds what a step reads while it waits — a table redrawn, a component rendered again — is waited
+     * for: an element gone a moment after it was found is looked for again, never an error.
+     */
+    public function testWhatThePageRebuildsWhileAStepWaitsIsLookedForAgain(): void
+    {
+        $result = $this->replay([
+            new Step('goto', ['route' => 'restless']),
+            new Step('assert-text', ['text' => 'Ready', 'selector' => '.status']),
+            new Step('goto', ['route' => 'restless']),
+            new Step('wait-for', ['selector' => '.restless']),
         ]);
 
         $this->assertPassed($result);

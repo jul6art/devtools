@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Jul6Art\DevTools\Scenario\Action;
 
+use Facebook\WebDriver\Exception\StaleElementReferenceException;
 use Facebook\WebDriver\Exception\TimeoutException;
+use Facebook\WebDriver\Exception\UnknownErrorException;
 use Facebook\WebDriver\WebDriverBy;
 use Facebook\WebDriver\WebDriverElement;
 use Jul6Art\DevTools\Scenario\Runner\StepFailed;
@@ -55,7 +57,7 @@ final class Elements
     public static function first(Client $client, int $timeout, string $missing, array $locators): WebDriverElement
     {
         try {
-            $found = $client->wait($timeout, 100)->until(static function () use ($client, $locators): ?WebDriverElement {
+            $found = $client->wait($timeout, 100)->until(static fn (): ?WebDriverElement => self::again(static function () use ($client, $locators): ?WebDriverElement {
                 foreach ($locators as $locator) {
                     foreach ($client->findElements($locator) as $element) {
                         if ($element->isDisplayed() || 'hidden' !== $element->getAttribute('type')) {
@@ -65,7 +67,7 @@ final class Elements
                 }
 
                 return null;
-            });
+            }));
         } catch (TimeoutException) {
             throw new StepFailed(\sprintf('%s after %d s.', ucfirst($missing), $timeout));
         }
@@ -81,10 +83,20 @@ final class Elements
     public static function eventually(Client $client, int $timeout, \Closure $condition): bool
     {
         try {
-            return true === $client->wait($timeout, 100)->until(static fn (): ?bool => $condition() ? true : null);
+            return true === $client->wait($timeout, 100)->until(static fn (): ?bool => true === self::again($condition) ? true : null);
         } catch (TimeoutException) {
             return false;
         }
+    }
+
+    /**
+     * Whether the browser has left the page an element belongs to — a form sent, a link followed —, waited for up to
+     * the timeout. `WebDriverExpectedCondition::stalenessOf()` knows only the element gone stale; Chrome sometimes says
+     * it otherwise, and the wait broke on it.
+     */
+    public static function left(Client $client, WebDriverElement $element, int $timeout): bool
+    {
+        return self::eventually($client, $timeout, static fn (): bool => null === self::again(static fn (): bool => $element->isEnabled()));
     }
 
     /**
@@ -111,5 +123,31 @@ final class Elements
         }
 
         return 'concat("'.str_replace('"', '", \'"\', "', $text).'")';
+    }
+
+    /**
+     * A look at the page that the page may outrun: an element found a moment ago is gone when a table is redrawn, a
+     * component rendered again or the page left. Nothing yet — the step looks again —, never an error.
+     *
+     * @template T
+     *
+     * @param \Closure(): T $look
+     *
+     * @return T|null
+     */
+    private static function again(\Closure $look): mixed
+    {
+        try {
+            return $look();
+        } catch (StaleElementReferenceException) {
+            return null;
+        } catch (UnknownErrorException $error) {
+            // Chrome's words for an element of a document it has left.
+            if (str_contains($error->getMessage(), 'does not belong to the document')) {
+                return null;
+            }
+
+            throw $error;
+        }
     }
 }

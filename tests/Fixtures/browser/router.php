@@ -109,6 +109,26 @@ if ('/covered' === $path) {
     return true;
 }
 
+// A page that rebuilds what a step reads while it waits, as a table redrawn or a component rendered again: everything
+// rebuilt every 20 ms for half a second, then settled on "Ready". What a step found a moment ago is gone by the time
+// it reads it — two hundred hidden fields before what `wait-for` looks for, two hundred lines `assert-text` reads.
+if ('/restless' === $path) {
+    $page('Restless', <<<'HTML'
+        <div id="statuses"></div>
+        <script>
+          var started = Date.now();
+          function draw() {
+            var settled = Date.now() - started > 500;
+            document.getElementById('statuses').innerHTML = new Array(201).join('<input type="hidden" class="restless">') + '<p class="restless">Shown</p>' + new Array(201).join('<p class="status">' + (settled ? 'Ready' : 'Pending') + '</p>');
+            if (!settled) { setTimeout(draw, 20); }
+          }
+          draw();
+        </script>
+        HTML);
+
+    return true;
+}
+
 // What the remote Select2 searches, a little slowly: the results must be waited for.
 if ('/customers' === $path) {
     usleep(300_000);

@@ -930,3 +930,14 @@
   ne répondait pas toujours. **Règle :** ce qu'un pas clique est amené au milieu de la fenêtre avant le clic
   (`Elements::click()`, pour `click`, `check` et `select2`) ; le test le prouve sous une barre fixée de 150 px
   (`testWhatAFixedBarCoversIsBroughtToTheMiddleBeforeTheClick`, rouge sans le recentrage).
+- **2026-12-19 — Une attente qui lit un élément doit survivre à sa disparition.** `WebDriverWait::until()` ne rattrape
+  que `NoSuchElementException` : un élément trouvé puis remplacé (une table redessinée, une page quittée après un envoi)
+  levait « stale element reference » ou, chez Chrome, « Node with given id does not belong to the document » au milieu
+  d'un `assert-text` ou d'un `wait-for` — trois scénarios de devinthedocs sur 153, au hasard des passes. La connexion
+  tombait de même avant le premier pas : `WebDriverExpectedCondition::stalenessOf()`, qui attend que le formulaire soit
+  parti, ne connaît que le premier des deux messages (trois scénarios encore, une fois les attentes corrigées).
+  **Règle :** ce que lit une attente se relit (`Elements::again()`, dans `first()` et `eventually()`), et le départ
+  d'une page s'attend par `Elements::left()`, jamais par `stalenessOf()` ; une page de fixture qui se reconstruit
+  toutes les 20 ms pendant une demi-seconde le prouve, une fois par attente (`wait-for`, `assert-text` : chacun rouge
+  sans sa relecture). Le message de Chrome n'a pas de test déterministe : il ne se produit qu'au hasard d'une
+  navigation — 148 scénarios de devinthedocs verts sur une passe complète avec la correction.

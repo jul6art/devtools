@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Jul6Art\DevTools\Scenario\Runner;
 
 use Facebook\WebDriver\Chrome\ChromeDevToolsDriver;
-use Facebook\WebDriver\Exception\TimeoutException;
 use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Facebook\WebDriver\WebDriverBy;
-use Facebook\WebDriver\WebDriverExpectedCondition;
 use Jul6Art\DevTools\Config\LoginSettings;
 use Jul6Art\DevTools\Config\ScenarioSettings;
 use Jul6Art\DevTools\Scenario\Action\Elements;
@@ -51,12 +49,9 @@ final readonly class ConfiguredLoginProvider implements LoginProviderInterface
             Elements::clickable($client, $login->submit, $this->timeout)->click();
         }
 
-        // The form leaves, the next page loads: judged before that, a page half gone has no password field either.
-        try {
-            $client->wait($this->timeout, 100)->until(WebDriverExpectedCondition::stalenessOf($passwordField));
-        } catch (TimeoutException) {
-            // No navigation: an application that answers in place — what it shows now is the answer.
-        }
+        // The form leaves, the next page loads: judged before that, a page half gone has no password field either. No
+        // navigation is an application that answers in place — what it shows then is the answer.
+        Elements::left($client, $passwordField, $this->timeout);
 
         Elements::eventually($client, $this->timeout, static fn (): bool => 'complete' === $client->executeScript('return document.readyState;'));
 
