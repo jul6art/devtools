@@ -307,6 +307,10 @@ périmètre de `.php-cs-fixer.dist.php`, exclusions comprises — `fix tests` a 
 - **v3.13.4 étiquetée le 2026-12-17**, sans changement de code : l'historique a été réécrit le même jour (identités de
   commit, textes des specs), et Packagist ne déplace jamais un tag déjà publié — les versions jusqu'à 3.13.3 y gardent
   leurs anciens hash. Un tag neuf sur le nouvel historique ramène les consommateurs dessus.
+- **v3.13.5 étiquetée le 2026-12-19** : ce qu'un pas clique est amené au milieu de la fenêtre (une barre fixée en bas
+  prenait le clic), et une attente relit ce que la page a reconstruit, connexion comprise (`Elements::again()`,
+  `Elements::left()`) — les 148 scénarios de devinthedocs (ADR-0037 de ce projet) en dépendaient. Portée à chaque
+  consommateur.
 - ⚠️ **Une release change `server.json` avec le badge du README**, dans le même commit : sa `version` et l'étiquette de
   l'image de `packages[0].identifier` sont celles du tag. Le job `registry` du workflow de release refuse sinon, après
   avoir poussé l'image.

@@ -8,11 +8,11 @@
         "source": "github"
     },
     "websiteUrl": "https://jul6art.github.io/devtools/",
-    "version": "3.13.4",
+    "version": "3.13.5",
     "packages": [
         {
             "registryType": "oci",
-            "identifier": "ghcr.io/jul6art/devtools:3.13.4",
+            "identifier": "ghcr.io/jul6art/devtools:3.13.5",
             "transport": {
                 "type": "stdio"
             },
