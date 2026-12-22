@@ -311,6 +311,8 @@ périmètre de `.php-cs-fixer.dist.php`, exclusions comprises — `fix tests` a 
   prenait le clic), et une attente relit ce que la page a reconstruit, connexion comprise (`Elements::again()`,
   `Elements::left()`) — les 148 scénarios de devinthedocs (ADR-0037 de ce projet) en dépendaient. Portée à chaque
   consommateur.
+- **v3.14.0 étiquetée le 2026-12-22** : les cinq outils du serveur MCP offerts à Symfony AI Mate (ADR-0060), et DevTools
+  s'installe de nouveau dans un projet du squelette Symfony courant (il refusait ceux qui remplacent `polyfill-php83`).
 - ⚠️ **Une release change `server.json` avec le badge du README**, dans le même commit : sa `version` et l'étiquette de
   l'image de `packages[0].identifier` sont celles du tag. Le job `registry` du workflow de release refuse sinon, après
   avoir poussé l'image.
