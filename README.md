@@ -1132,6 +1132,24 @@ did not write, unless `--force`. Claude Code asks each teammate to approve a ser
 ⚠️ **Without the SDK, `mcp:serve` does not exist** in a Composer installation: asked for anyway, it answers
 with the line that installs it. The SDK is not 1.0 yet — DevTools follows one minor version at a time.
 
+### Symfony AI Mate
+
+[Symfony AI Mate](https://symfony.com/doc/current/ai/components/mate.html) offers the tools of a project to any
+coding agent through `vendor/bin/mate`. In a project that installs both, there is nothing to declare, and
+`mcp/sdk` is not needed:
+
+```shell
+composer require --dev symfony/ai-mate
+vendor/bin/mate init && composer dump-autoload
+vendor/bin/mate discover
+vendor/bin/mate tools:call devtools-impact --json='{"files": ["src/Entity/Order.php"]}'
+```
+
+The five tools above become `devtools-list-workflows`, `devtools-get-workflow`, `devtools-search-workflows`,
+`devtools-impact` and `devtools-get-knowledge`. Same answers, same refusals, and still nothing that writes.
+
+### MCP registry
+
 Every release publishes the server to the official MCP registry as `io.github.jul6art/devtools`, with the
 image of that release (`server.json`, ADR-0059).
 

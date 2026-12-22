@@ -39,6 +39,7 @@
         "phpstan/phpstan-symfony": "^2.1.1",
         "phpunit/phpunit": "^13.4.5",
         "rector/rector": "^2.9.6",
+        "symfony/ai-mate": "^0.15",
         "symfony/browser-kit": "^7.4 || ^8.0",
         "symfony/config": "^7.4 || ^8.0",
         "symfony/dependency-injection": "^7.4 || ^8.0",
@@ -57,6 +58,7 @@
     "suggest": {
         "ext-gd": "To compare the screenshots of the scenarios with their baselines pixel by pixel",
         "mcp/sdk": "^0.9 — to serve the documentation to Claude Code over MCP: devtools mcp:serve",
+        "symfony/ai-mate": "^0.15 — to offer the same tools to any coding agent through vendor/bin/mate",
         "symfony/panther": "^2.4 — to replay the scenarios in Chrome: devtools scenarios:run, and ScenarioTestCase",
         "symfony/framework-bundle": "To register the commands in bin/console through Jul6Art\\DevTools\\Bridge\\Symfony\\DevToolsBundle"
     },
@@ -77,13 +79,23 @@
         "allow-plugins": {
             "phpstan/extension-installer": true,
             "infection/extension-installer": true,
-            "php-http/discovery": false
+            "php-http/discovery": false,
+            "symfony/ai-mate-composer-plugin": false
         },
         "sort-packages": true
     },
     "extra": {
         "branch-alias": {
             "dev-master": "2.x-dev"
+        },
+        "ai-mate": {
+            "scan-dirs": [
+                "src/Bridge/Mate"
+            ],
+            "includes": [
+                "src/Bridge/Mate/config.php"
+            ],
+            "instructions": "src/Bridge/Mate/INSTRUCTIONS.md"
         },
         "symfony": {
             "require": "7.4.*"

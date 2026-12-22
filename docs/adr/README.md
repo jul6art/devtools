@@ -79,6 +79,7 @@
 | [0057](0057-redecouverte-des-fichiers-de-points-d-entree.md) | Un fichier de points d'entrée qui change est redemandé à Claude | MVP+ — Retours d'usage | Accepted | 2026-11-30 |
 | [0058](0058-le-menu-ne-dit-que-des-faits-versionnes.md) | Le sommaire ne dit que des faits versionnés | MVP+ — Retours d'usage | Accepted | 2026-11-30 |
 | [0059](0059-le-phar-embarque-le-sdk-mcp.md) | Le phar embarque le SDK MCP, et chaque release s'inscrit au registre officiel | 3 — Généralisation | Accepted | 2026-12-01 |
+| [0060](0060-extension-symfony-ai-mate.md) | Les outils du serveur MCP, offerts aussi à Symfony AI Mate | 3 — Généralisation | Accepted | 2026-12-22 |
 
 ## Les phases, et ce qu'on peut démontrer à la fin de chacune
 
@@ -180,6 +181,7 @@ MVP+
 0010 + 0013               ──► 0057
 0011 + 0043 + 0049        ──► 0058
 0018 + 0034               ──► 0059
+0018                      ──► 0060
 ```
 
 - **Chemin critique du MVP** : 0003 → 0004 → 0005 → 0006 → 0007 → 0009 → 0010 → 0011.
