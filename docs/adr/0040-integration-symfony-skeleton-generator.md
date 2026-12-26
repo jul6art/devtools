@@ -51,7 +51,7 @@ intégration à `symfony-bundle-generator` (un bundle n'a pas de workflows appli
 
 ## Mise en œuvre (2026-10-21)
 
-Dans `/private/var/www/PRIVATE/symfony-skeleton-generator` (dépôt distinct, non commité à ce jour) :
+Dans `symfony-skeleton-generator` (dépôt distinct, non commité à ce jour) :
 
 - `common/packages-dev.txt` : `jul6art/devtools:^3.4` et `mcp/sdk:^0.9` (le serveur MCP n'existe qu'avec le
   SDK, que DevTools ne fait que suggérer).
