@@ -134,7 +134,7 @@ final class AskTest extends TestCase
         self::assertSame($unchanged, file_get_contents($project.'/.devtools/search.idx'), 'Built in memory, not written: the MCP server writes nothing.');
 
         file_put_contents($project.'/.devtools/search.idx', '{"version": 1, "fingerprint": 3}');
-        self::assertSame('route.health', new PageSelector()->select($store->current($directory, new WorkflowTypeRegistry()), 'kubernetes')[0]->id ?? null, 'An index that cannot be read is built again.');
+        self::assertSame('route.health', new PageSelector()->select($store->current($directory, new WorkflowTypeRegistry()), 'nomad')[0]->id ?? null, 'An index that cannot be read is built again.');
         self::assertNull(SearchIndex::fromJson('[]'));
     }
 
