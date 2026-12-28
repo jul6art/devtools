@@ -1999,4 +1999,4 @@ License
 
 DevTools is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
 
-&copy; 2026 [jul6art](https://devinthehood.com)
+&copy; 2027 [jul6art](https://devinthehood.com)
