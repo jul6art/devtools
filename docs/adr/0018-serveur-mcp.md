@@ -61,6 +61,9 @@ Les descriptions d'outils disent **quand** les appeler (« avant de modifier un 
   suivie. La contrainte reste étroite ; la prochaine montée mineure passe par une ADR, comme prévu.
   Son plugin Composer (`php-http/discovery`) est refusé dans `allow-plugins` : DevTools n'en a pas
   besoin, et une CI non interactive échouerait sur la question.
+  **`^0.10` depuis la v3.15.0 (2026-12-30)** : la 0.10 range ses classes dans `Mcp\Server` et `Mcp\Schema`. Un projet
+  qui la recevait par une autre dépendance (doctrine-mcp accepte les deux) perdait `mcp:serve` sans un mot, parce que
+  `McpServer::available()` cherchait l'ancien nom.
 - **Sans le SDK, `mcp:serve` n'existe pas** : demandée quand même, la console répond par son erreur de
   commande inconnue, suivie de la ligne `composer require --dev mcp/sdk:^0.9`.
 - **La racine** : `--path`, sinon `CLAUDE_PROJECT_DIR` — que Claude Code pose dans l'environnement des

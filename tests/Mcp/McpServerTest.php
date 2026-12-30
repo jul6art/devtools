@@ -23,7 +23,7 @@ use Jul6Art\DevTools\Tests\Support\AssertsSnapshots;
 use Jul6Art\DevTools\Tests\Support\CopiesFixtureProjects;
 use Jul6Art\DevTools\Tests\Support\GitRepository;
 use Jul6Art\DevTools\Version;
-use Mcp\Exception\ToolCallException;
+use Mcp\Server\Exception\ToolCallException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -329,7 +329,7 @@ final class McpServerTest extends TestCase
             self::fail('mcp:serve exists only with the SDK.');
         } catch (CommandNotFoundException $unknown) {
             self::assertStringContainsString('"mcp"', $unknown->getMessage());
-            self::assertStringContainsString('composer require --dev mcp/sdk:^0.9', $unknown->getMessage());
+            self::assertStringContainsString('composer require --dev mcp/sdk:^0.10', $unknown->getMessage());
         }
 
         try {

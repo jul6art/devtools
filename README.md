@@ -7,7 +7,7 @@ Workflow cartography and feedback loop for projects built with Claude Code
 
 <p align="left">
     <a href="https://opensource.org/licenses/MIT" target="_blank"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License"></a>
-    <img src="https://img.shields.io/static/v1?label=stable&message=v3.14.0&color=0ea5e9" alt="Version">
+    <img src="https://img.shields.io/static/v1?label=stable&message=v3.15.0&color=0ea5e9" alt="Version">
     <a href="https://mcpservers.org/servers/jul6art/devtools" target="_blank"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org"></a>
 </p>
 
@@ -43,7 +43,7 @@ Requirements
 
 - PHP ^8.6
 - Symfony ^7.4 || ^8.0 — the Console component in standalone mode, the framework only for the bridge
-- `mcp/sdk` ^0.9, optional — only for the MCP server, `mcp:serve`; the phar and the Docker image carry it
+- `mcp/sdk` ^0.10, optional — only for the MCP server, `mcp:serve`; the phar and the Docker image carry it
 - `symfony/panther` ^2.4 and Chrome, optional — only to replay the scenarios, `scenarios:run`; `ext-gd` to compare
   their screenshots with the baselines
 - Node, and TypeScript in the analysed project, optional — only to read Angular and Express natively
@@ -1092,7 +1092,7 @@ read. It runs on stdio, launched by Claude Code inside the project, and needs th
 Docker image carry it; a Composer installation only gets it suggested:
 
 ```shell
-composer require --dev mcp/sdk:^0.9
+composer require --dev mcp/sdk:^0.10
 vendor/bin/devtools claude:install --mcp        # merged into .mcp.json — commit it
 vendor/bin/devtools claude:uninstall --mcp      # takes back exactly what it added
 ```

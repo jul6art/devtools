@@ -6,11 +6,11 @@ namespace Jul6Art\DevTools\Mcp;
 
 use Jul6Art\DevTools\Ask\PageSelector;
 use Jul6Art\DevTools\Version;
-use Mcp\Exception\ToolCallException;
 use Mcp\Schema\Content\TextContent;
 use Mcp\Schema\Result\CallToolResult;
 use Mcp\Schema\ToolAnnotations;
-use Mcp\Server;
+use Mcp\Server\Exception\ToolCallException;
+use Mcp\Server\Server;
 use Mcp\Server\Transport\StdioTransport;
 
 /**
@@ -27,7 +27,7 @@ final readonly class McpServer
     /**
      * What to install when the SDK is missing.
      */
-    public const string PACKAGE = 'mcp/sdk:^0.9';
+    public const string PACKAGE = 'mcp/sdk:^0.10';
 
     /**
      * What Claude reads once, at the start of a session, to know when the tools are worth a call.
